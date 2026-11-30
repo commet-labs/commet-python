@@ -73,8 +73,8 @@ class AsyncPlansResource:
         publish_as: Literal["current", "experiment", "experiment_version"],
         move: Literal["keep", "period_end", "now"] | None = None,
         changes: builtins.list[PublishPlanDraftParamsChangesItem] | None = None,
-        preview: bool | None = None,
         experiment_code: str | None = None,
+        preview: bool | None = None,
         idempotency_key: str | None = None,
     ) -> PlanDraftPublication:
         """Publish a draft as the plan's current version, as a new experiment with its own code, or as the next version of the experiment it started from. A country missing a price, or removing the signup trial of the plan's group from the current version, stops the publication. With move, subscribers of earlier versions move at their renewal or now; if any of them does not fit the new version, nothing is published and the response lists each one with what would make it fit, to send back in changes. Paused subscribers stay where they are. Send preview to check without publishing."""
@@ -82,8 +82,8 @@ class AsyncPlansResource:
             publish_as=publish_as,
             move=move,
             changes=changes,
-            preview=preview,
             experiment_code=experiment_code,
+            preview=preview,
         )
         return _parse_data(
             await self._http.post(
@@ -326,19 +326,19 @@ class AsyncPlansResource:
         to_version_id: str,
         effective: Literal["now", "period_end"],
         subscription_ids: builtins.list[str] | None = None,
+        from_version_id: str | None = None,
         changes: builtins.list[CreatePlanMoveParamsChangesItem] | None = None,
         preview: bool | None = None,
-        from_version_id: str | None = None,
         idempotency_key: str | None = None,
     ) -> PlanMove:
         """Move a list of subscriptions, or every subscription of another version, to a newer version of the plan, at their next renewal or now. Nobody moves unless every one of them fits or has a change in changes; otherwise the response lists each one with what would make it fit. Only active, trialing and past due subscriptions move. Paused ones, and listed subscriptions in another status or already on the destination, are left out. Send preview to check without moving anyone."""
         body = build_body(
             subscription_ids=subscription_ids,
+            from_version_id=from_version_id,
             to_version_id=to_version_id,
             effective=effective,
             changes=changes,
             preview=preview,
-            from_version_id=from_version_id,
         )
         return _parse_data(
             await self._http.post(f"/plans/{id}/moves", body, idempotency_key=idempotency_key),

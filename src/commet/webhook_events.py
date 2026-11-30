@@ -246,6 +246,7 @@ class SubscriptionPlanChangedData:
     credit: float = 0.0
     charge: float = 0.0
     totalCharged: float = 0.0
+    cancelReason: str | None = None
 
 
 @dataclass
@@ -282,6 +283,7 @@ class SubscriptionPlanChangeScheduledData:
     billingInterval: str | None = None
     scheduledBillingInterval: str | None = None
     effectiveAt: str = ""
+    cancelReason: str | None = None
 
 
 @dataclass

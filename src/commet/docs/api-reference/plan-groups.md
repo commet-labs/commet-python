@@ -30,7 +30,7 @@ Set the display order of plans within a group. All plan IDs in the group must be
 ### Parameters
 
 - `id` (`str`, required)
-- `plan_ids` (`list[str]`, required)
+- `plan_ids` (`list[str]`, required) — Each entry is a plan ID (`pln_…`) or a plan code.
 
 ### Request options
 
@@ -51,7 +51,7 @@ Add an existing plan to a plan group with optional sort order.
 ### Parameters
 
 - `id` (`str`, required)
-- `plan_id` (`str`, required)
+- `plan_id` (`str`, required) — The plan's ID (`pln_…`) or its code.
 - `sort_order` (`int`, optional)
 
 ### Request options

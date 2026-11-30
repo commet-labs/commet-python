@@ -19,7 +19,7 @@ class PromoCodesResource:
         self._http = http
 
     def get(self, id: str) -> PromoCode:
-        """Retrieve a promo code by its public ID."""
+        """Retrieve a promo code by its public ID or by the code customers enter, in any letter case."""
         return _parse_data(self._http.get(f"/promo-codes/{id}"), PromoCode)
 
     def update(

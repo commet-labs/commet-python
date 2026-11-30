@@ -49,7 +49,7 @@ class AsyncSubscriptionsResource:
         success_url: str | None = None,
         idempotency_key: str | None = None,
     ) -> SubscriptionAddon:
-        """Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. Without a saved payment method, send successUrl to receive a checkout that charges the activation and saves the method. Rejected with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable."""
+        """Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the activation and saves the method. Rejected with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable."""
         body = build_body(addon_id=addon_id, success_url=success_url)
         return _parse_data(
             await self._http.post(
@@ -116,7 +116,7 @@ class AsyncSubscriptionsResource:
         success_url: str | None = None,
         idempotency_key: str | None = None,
     ) -> BalanceTopup:
-        """Top up a balance subscription. Creates the top-up invoice and charges the customer's payment method for the amount plus tax. Once the payment is confirmed, adds the amount to the subscription's purchased balance (after paying back any overage owed on the plan balance), marks the invoice paid and emits `balance.topped_up`. Purchased balance is spent after the plan balance and is kept until the subscription ends. Without a saved payment method, send successUrl to receive a checkout that charges the top-up and saves the method. Rejected with 400 when the subscription is not on a balance plan, its plan has top-ups turned off, or the amount is below the effective minimum: the plan's minimum top-up in the subscription currency, raised to the currency's minimum charge."""
+        """Top up a balance subscription. Creates the top-up invoice and charges the customer's payment method for the amount plus tax. Once the payment is confirmed, adds the amount to the subscription's purchased balance (after paying back any overage owed on the plan balance), marks the invoice paid and emits `balance.topped_up`. Purchased balance is spent after the plan balance and is kept until the subscription ends. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the top-up and saves the method. Rejected with 400 when the subscription is not on a balance plan, its plan has top-ups turned off, or the amount is below the effective minimum: the plan's minimum top-up in the subscription currency, raised to the currency's minimum charge."""
         body = build_body(amount=amount, success_url=success_url)
         return _parse_data(
             await self._http.post(
@@ -133,7 +133,7 @@ class AsyncSubscriptionsResource:
         immediate: bool | None = None,
         idempotency_key: str | None = None,
     ) -> Subscription:
-        """Cancel immediately or at period end and return the updated subscription."""
+        """Cancel immediately or at period end and return the updated subscription. When the plan's group has a default free plan, a paid subscription moves to that plan instead of ending: now when `immediate` is true, otherwise at the end of the period or trial as a scheduled plan change that `POST /subscriptions/{id}/uncancel` undoes. The move sends `subscription.plan_change_scheduled` and `subscription.plan_changed` with the `reason` as `cancelReason`, never `subscription.canceled`. Cancelling the default plan itself ends the subscription."""
         body = build_body(reason=reason, immediate=immediate)
         return _parse_data(
             await self._http.post(
@@ -146,21 +146,25 @@ class AsyncSubscriptionsResource:
         self,
         id: str,
         *,
-        new_plan_id: str | None = None,
         new_billing_interval: Literal["weekly", "monthly", "quarterly", "semiannual", "yearly"]
         | None = None,
         success_url: str | None = None,
         offer_id: str | None = None,
         promo_code: str | None = None,
+        new_plan_id: str | None = None,
+        plan_code: str | None = None,
+        plan_version_id: str | None = None,
         idempotency_key: str | None = None,
     ) -> PlanChange:
         """Upgrade or change billing interval immediately, optionally applying an Offer by offerId or the Offer of a promoCode. Scheduled changes accept neither offerId nor promoCode. From a free plan, a promoCode opens the checkout with the code applied and counts its use when the checkout is paid; without offerId or promoCode, a destination price whose free trial requires no payment method starts that trial right away without checkout. During a trial without a payment method, an immediate change returns 409 no_payment_method; scheduled changes still apply."""
         body = build_body(
-            new_plan_id=new_plan_id,
             new_billing_interval=new_billing_interval,
             success_url=success_url,
             offer_id=offer_id,
             promo_code=promo_code,
+            new_plan_id=new_plan_id,
+            plan_code=plan_code,
+            plan_version_id=plan_version_id,
         )
         return _parse_union_data(
             await self._http.post(
@@ -196,7 +200,7 @@ class AsyncSubscriptionsResource:
         success_url: str | None = None,
         idempotency_key: str | None = None,
     ) -> CreditGrant:
-        """Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan price and minimum. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Without a saved payment method, send successUrl to receive a checkout that charges the purchase and saves the method. A credit pack that the subscription's plan version does not sell is rejected with credit_pack_unavailable."""
+        """Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan price and minimum. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the purchase and saves the method. A credit pack that the subscription's plan version does not sell is rejected with credit_pack_unavailable."""
         body = build_body(credit_pack_id=credit_pack_id, quantity=quantity, success_url=success_url)
         return _parse_data(
             await self._http.post(
@@ -293,21 +297,25 @@ class AsyncSubscriptionsResource:
         self,
         id: str,
         *,
-        plan_id: str,
         billing_interval: Literal[
             "weekly", "monthly", "quarterly", "semiannual", "yearly", "one_time"
         ]
         | None = None,
         offer_id: str | None = None,
         promo_code: str | None = None,
+        plan_id: str | None = None,
+        plan_code: str | None = None,
+        plan_version_id: str | None = None,
         idempotency_key: str | None = None,
     ) -> PreviewChange:
         """Preview proration details for an immediate plan change without applying it. Free-to-paid changes are never scheduled and the change-plan endpoint returns hosted checkout for them, except a change without offerId or promoCode to a price whose free trial needs no payment method, for a customer who never had that plan: it starts the trial at once, so the preview reports nothing due today. For paid plans, interval direction takes precedence: a longer interval is immediate and a shorter interval is scheduled. When the interval is unchanged, a higher-sort-order plan is immediate and a lower-sort-order plan is scheduled. A paid-to-free change is always scheduled. Returns credit, charge, and net amount. The target plan must belong to the same plan group as the current plan, otherwise a 400 with code `plans_not_in_same_group` is returned. A change between two free plans has nothing to prorate and returns a zero-amount estimate. Scheduled changes return a 400 with code `plan_change_scheduled`; apply those via the change-plan endpoint. Pass offerId to quote the destination plan with an Offer, or promoCode to quote it with the Offer of a promo code validated with the checkout's rules."""
         body = build_body(
-            plan_id=plan_id,
             billing_interval=billing_interval,
             offer_id=offer_id,
             promo_code=promo_code,
+            plan_id=plan_id,
+            plan_code=plan_code,
+            plan_version_id=plan_version_id,
         )
         return _parse_data(
             await self._http.post(
@@ -319,7 +327,7 @@ class AsyncSubscriptionsResource:
     async def reactivate(
         self, id: str, *, offer_id: str | None = None, idempotency_key: str | None = None
     ) -> ReactivatedSubscription:
-        """Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A canceled subscription may apply an Offer by offerId; past-due recovery cannot."""
+        """Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A past_due subscription without a payment method returns no_payment_method with the same recoveryUrl. A canceled subscription may apply an Offer by offerId; past-due recovery cannot."""
         body = build_body(offer_id=offer_id)
         return _parse_data(
             await self._http.post(
@@ -363,7 +371,7 @@ class AsyncSubscriptionsResource:
         )
 
     async def uncancel(self, id: str, *, idempotency_key: str | None = None) -> Subscription:
-        """Revert a scheduled cancellation and return the updated subscription. Only works before cancellation takes effect."""
+        """Revert a scheduled cancellation and return the updated subscription. Only works before cancellation takes effect. When the cancellation scheduled a move to the group's default plan instead, it reverts that move: the subscription keeps its plan and renews normally."""
         return _parse_data(
             await self._http.post(f"/subscriptions/{id}/uncancel", idempotency_key=idempotency_key),
             Subscription,
@@ -377,12 +385,20 @@ class AsyncSubscriptionsResource:
     async def list(
         self,
         *,
+        cursor: str | None = None,
+        limit: int | None = None,
         customer_id: str | None = None,
         status: SubscriptionStatus | None = None,
         plan_version_id: str | None = None,
     ) -> SubscriptionsListResult:
-        """List all subscriptions. Filter by customer ID or status."""
-        query = build_body(customer_id=customer_id, status=status, plan_version_id=plan_version_id)
+        """List subscriptions, newest first. Filter by customer ID, status or plan version. Send `limit` or `cursor` to receive them in pages and follow `nextCursor` while `hasMore` is true; without them the response holds every matching subscription, up to 80,000."""
+        query = build_body(
+            cursor=cursor,
+            limit=limit,
+            customer_id=customer_id,
+            status=status,
+            plan_version_id=plan_version_id,
+        )
         return _parse_data(await self._http.get("/subscriptions", query), SubscriptionsListResult)
 
     async def create(
@@ -410,12 +426,12 @@ class AsyncSubscriptionsResource:
         promo_code: str | None = None,
         custom_trial_days: int | None = None,
         skip_trial: bool | None = None,
+        card_promotion_id: str | None = None,
         plan_id: str | None = None,
         plan_code: str | None = None,
-        card_promotion_id: str | None = None,
         idempotency_key: str | None = None,
     ) -> CreatedSubscription:
-        """Create a subscription for a customer. Commet selects the default price when priceId is omitted. The subscription starts at the base USD price; market and currency are resolved from the buyer's request country when the checkout opens. Without an offer override, Commet applies the price's automatic introductory Offer. Pass offerId to apply an active compatible Offer directly, or cardPromotionId to preselect a card-eligible Promotional Offer for the initial checkout when card promotions are enabled for the organization. For the initial checkout, provider accepts either a processor name or an exact payment connection ID. When the price's free trial requires no payment method, the subscription starts trialing right away with no checkout (checkoutUrl null, hasPaymentMethod false); it cannot be combined with offerId, promoCode, cardPromotionId or provider, and an organization that cannot charge yet receives 403."""
+        """Create a subscription for a customer. Commet selects the default price when priceId is omitted. The subscription starts at the base USD price; market and currency are resolved from the buyer's request country when the checkout opens. Without an offer override, Commet applies the price's automatic introductory Offer. Pass offerId to apply an active compatible Offer directly, or cardPromotionId to preselect a card-eligible Promotional Offer for the initial checkout when card promotions are enabled for the organization. For the initial checkout, provider accepts either a processor name or an exact payment connection ID. When the price's free trial requires no payment method, the subscription starts trialing right away with no checkout (checkoutUrl null, hasPaymentMethod false); it cannot be combined with offerId, promoCode, cardPromotionId, provider or paymentMethodTypes, and an organization that cannot charge yet receives 403. When the customer already has a past_due subscription, the 409 error details carry its subscriptionId, its status and, while its renewal is unpaid, a recoveryUrl where the customer can pay it."""
         body = build_body(
             customer_id=customer_id,
             billing_interval=billing_interval,
@@ -433,9 +449,9 @@ class AsyncSubscriptionsResource:
             promo_code=promo_code,
             custom_trial_days=custom_trial_days,
             skip_trial=skip_trial,
+            card_promotion_id=card_promotion_id,
             plan_id=plan_id,
             plan_code=plan_code,
-            card_promotion_id=card_promotion_id,
         )
         return _parse_data(
             await self._http.post("/subscriptions", body, idempotency_key=idempotency_key),
