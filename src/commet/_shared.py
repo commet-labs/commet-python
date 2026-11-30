@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 from dataclasses import fields, is_dataclass
 from enum import Enum
 from typing import Any, Callable
+from urllib.parse import urlsplit
 
 from ._exceptions import CommetAPIError, CommetValidationError
 
@@ -40,7 +42,21 @@ def retry_delay_seconds(
     return min(seconds, _RETRY_AFTER_CAP_SECONDS)
 
 
-_BASE_URL = "https://commet.co"
+_PRODUCTION_BASE_URL = "https://commet.co"
+
+
+def resolve_base_url(base_url: str | None) -> str:
+    configured = (base_url or os.environ.get("COMMET_BASE_URL") or "").strip()
+    if not configured:
+        return _PRODUCTION_BASE_URL
+    parts = urlsplit(configured)
+    if not parts.scheme or not parts.netloc:
+        raise ValueError(
+            "Commet SDK: base_url must be an absolute URL such as "
+            f'http://localhost:3000, got "{configured}"'
+        )
+    return f"{parts.scheme}://{parts.netloc}"
+
 
 API_VERSION = "2026-08-27"
 

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from commet._shared import build_body, convert_keys, to_camel, to_snake
+import pytest
+
+from commet._shared import build_body, convert_keys, resolve_base_url, to_camel, to_snake
 from commet.types import (
     CreateApiKeyParamsPermissions,
     CreateCustomerParamsAddress,
@@ -123,3 +125,21 @@ class TestConvertKeys:
         assert convert_keys("hello", to_snake) == "hello"
         assert convert_keys(42, to_snake) == 42
         assert convert_keys(None, to_snake) is None
+
+
+class TestResolveBaseUrl:
+    def test_option_wins_over_environment(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("COMMET_BASE_URL", "http://localhost:3015")
+        assert resolve_base_url("http://127.0.0.1:4000/ignored/path") == "http://127.0.0.1:4000"
+
+    def test_environment_when_no_option(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("COMMET_BASE_URL", "http://localhost:3015/")
+        assert resolve_base_url(None) == "http://localhost:3015"
+
+    def test_production_by_default(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("COMMET_BASE_URL", raising=False)
+        assert resolve_base_url(None) == "https://commet.co"
+
+    def test_rejects_a_relative_value(self) -> None:
+        with pytest.raises(ValueError, match="absolute URL"):
+            resolve_base_url("localhost:3015")

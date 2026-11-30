@@ -10,7 +10,6 @@ import httpx
 
 from ._exceptions import CommetAPIError
 from ._shared import (
-    _BASE_URL,
     _RETRYABLE_STATUS_CODES,
     API_VERSION,
     backoff_delay_seconds,
@@ -18,6 +17,7 @@ from ._shared import (
     convert_keys,
     handle_error,
     query_value,
+    resolve_base_url,
     retry_delay_seconds,
     to_camel,
     to_snake,
@@ -51,12 +51,13 @@ class CommetHTTPClient:
         timeout: float = 30.0,
         retries: int = 3,
         telemetry: bool = True,
+        base_url: str | None = None,
     ) -> None:
         self._api_version = api_version
         self._telemetry_enabled = telemetry
         self._last_request_metrics: dict[str, Any] | None = None
         self._client = httpx.Client(
-            base_url=f"{_BASE_URL}/api/v1",
+            base_url=f"{resolve_base_url(base_url)}/api/v1",
             headers=build_headers(api_key, api_version, telemetry=telemetry),
             timeout=timeout,
         )
