@@ -770,8 +770,8 @@ class CreatedWebhook:
 
 
 @dataclass
-class CreateOfferParamsPhasesItemVariant1:
-    type: Literal["percentage"] | None = field(
+class CreateOfferParamsPhasesItem:
+    type: Literal["percentage", "amount_off", "fixed_price"] | None = field(
         default=None, metadata={"wire_name": "type", "required": True}
     )
     duration_cycles: int | None = field(
@@ -780,49 +780,25 @@ class CreateOfferParamsPhasesItemVariant1:
     duration_interval: Literal["weekly", "monthly", "quarterly", "semiannual", "yearly"] | None = (
         field(default=None, metadata={"wire_name": "durationInterval", "required": False})
     )
-    percentage: int = field(default=0, metadata={"wire_name": "percentage", "required": True})
-
-
-@dataclass
-class CreateOfferParamsPhasesItemVariant2:
-    type: Literal["amount_off"] | None = field(
-        default=None, metadata={"wire_name": "type", "required": True}
+    percentage: int | None = field(
+        default=None, metadata={"wire_name": "percentage", "required": False}
     )
-    duration_cycles: int | None = field(
-        default=None, metadata={"wire_name": "durationCycles", "required": True}
+    amounts: list[CreateOfferParamsPhasesItemAmountsItem] | None = field(
+        default=None, metadata={"wire_name": "amounts", "required": False}
     )
-    duration_interval: Literal["weekly", "monthly", "quarterly", "semiannual", "yearly"] | None = (
-        field(default=None, metadata={"wire_name": "durationInterval", "required": False})
-    )
-    amounts: list[CreateOfferParamsPhasesItemVariant2AmountsItem] = field(
-        default_factory=list, metadata={"wire_name": "amounts", "required": True}
+    prices: list[CreateOfferParamsPhasesItemPricesItem] | None = field(
+        default=None, metadata={"wire_name": "prices", "required": False}
     )
 
 
 @dataclass
-class CreateOfferParamsPhasesItemVariant2AmountsItem:
+class CreateOfferParamsPhasesItemAmountsItem:
     currency: str = field(default="", metadata={"wire_name": "currency", "required": True})
     amount: int = field(default=0, metadata={"wire_name": "amount", "required": True})
 
 
 @dataclass
-class CreateOfferParamsPhasesItemVariant3:
-    type: Literal["fixed_price"] | None = field(
-        default=None, metadata={"wire_name": "type", "required": True}
-    )
-    duration_cycles: int | None = field(
-        default=None, metadata={"wire_name": "durationCycles", "required": True}
-    )
-    duration_interval: Literal["weekly", "monthly", "quarterly", "semiannual", "yearly"] | None = (
-        field(default=None, metadata={"wire_name": "durationInterval", "required": False})
-    )
-    prices: list[CreateOfferParamsPhasesItemVariant3PricesItem] = field(
-        default_factory=list, metadata={"wire_name": "prices", "required": True}
-    )
-
-
-@dataclass
-class CreateOfferParamsPhasesItemVariant3PricesItem:
+class CreateOfferParamsPhasesItemPricesItem:
     currency: str = field(default="", metadata={"wire_name": "currency", "required": True})
     amount: int = field(default=0, metadata={"wire_name": "amount", "required": True})
 
@@ -934,36 +910,22 @@ class CreatePlanParamsPlanCreditLimit:
 
 
 @dataclass
-class CreatePlanParamsUnusedPlanBalanceVariant1:
-    type: Literal["expire"] | None = field(
-        default=None, metadata={"wire_name": "type", "required": True}
-    )
-
-
-@dataclass
-class CreatePlanParamsUnusedPlanBalanceVariant2:
-    type: Literal["roll_over"] | None = field(
+class CreatePlanParamsUnusedPlanBalance:
+    type: Literal["expire", "roll_over"] | None = field(
         default=None, metadata={"wire_name": "type", "required": True}
     )
     max_plan_balance: int | None = field(
-        default=None, metadata={"wire_name": "maxPlanBalance", "required": True}
+        default=None, metadata={"wire_name": "maxPlanBalance", "required": False}
     )
 
 
 @dataclass
-class CreatePlanParamsUnusedPlanCreditsVariant1:
-    type: Literal["expire"] | None = field(
-        default=None, metadata={"wire_name": "type", "required": True}
-    )
-
-
-@dataclass
-class CreatePlanParamsUnusedPlanCreditsVariant2:
-    type: Literal["roll_over"] | None = field(
+class CreatePlanParamsUnusedPlanCredits:
+    type: Literal["expire", "roll_over"] | None = field(
         default=None, metadata={"wire_name": "type", "required": True}
     )
     max_plan_credits: int | None = field(
-        default=None, metadata={"wire_name": "maxPlanCredits", "required": True}
+        default=None, metadata={"wire_name": "maxPlanCredits", "required": False}
     )
 
 
@@ -1901,6 +1863,12 @@ class Offer:
     )
     ends_at: str | None = field(default=None, metadata={"wire_name": "endsAt", "required": True})
     active: bool = field(default=False, metadata={"wire_name": "active", "required": True})
+    plan_ids: list[str] = field(
+        default_factory=list, metadata={"wire_name": "planIds", "required": True}
+    )
+    billing_interval: (
+        Literal["weekly", "monthly", "quarterly", "semiannual", "yearly", "one_time"] | None
+    ) = field(default=None, metadata={"wire_name": "billingInterval", "required": True})
     managed_by: ManagedBy | None = field(
         default=None, metadata={"wire_name": "managedBy", "required": True}
     )
@@ -5005,8 +4973,8 @@ class UpdateCustomerParamsAddress:
 
 
 @dataclass
-class UpdateOfferParamsPhasesItemVariant1:
-    type: Literal["percentage"] | None = field(
+class UpdateOfferParamsPhasesItem:
+    type: Literal["percentage", "amount_off", "fixed_price"] | None = field(
         default=None, metadata={"wire_name": "type", "required": True}
     )
     duration_cycles: int | None = field(
@@ -5015,49 +4983,25 @@ class UpdateOfferParamsPhasesItemVariant1:
     duration_interval: Literal["weekly", "monthly", "quarterly", "semiannual", "yearly"] | None = (
         field(default=None, metadata={"wire_name": "durationInterval", "required": False})
     )
-    percentage: int = field(default=0, metadata={"wire_name": "percentage", "required": True})
-
-
-@dataclass
-class UpdateOfferParamsPhasesItemVariant2:
-    type: Literal["amount_off"] | None = field(
-        default=None, metadata={"wire_name": "type", "required": True}
+    percentage: int | None = field(
+        default=None, metadata={"wire_name": "percentage", "required": False}
     )
-    duration_cycles: int | None = field(
-        default=None, metadata={"wire_name": "durationCycles", "required": True}
+    amounts: list[UpdateOfferParamsPhasesItemAmountsItem] | None = field(
+        default=None, metadata={"wire_name": "amounts", "required": False}
     )
-    duration_interval: Literal["weekly", "monthly", "quarterly", "semiannual", "yearly"] | None = (
-        field(default=None, metadata={"wire_name": "durationInterval", "required": False})
-    )
-    amounts: list[UpdateOfferParamsPhasesItemVariant2AmountsItem] = field(
-        default_factory=list, metadata={"wire_name": "amounts", "required": True}
+    prices: list[UpdateOfferParamsPhasesItemPricesItem] | None = field(
+        default=None, metadata={"wire_name": "prices", "required": False}
     )
 
 
 @dataclass
-class UpdateOfferParamsPhasesItemVariant2AmountsItem:
+class UpdateOfferParamsPhasesItemAmountsItem:
     currency: str = field(default="", metadata={"wire_name": "currency", "required": True})
     amount: int = field(default=0, metadata={"wire_name": "amount", "required": True})
 
 
 @dataclass
-class UpdateOfferParamsPhasesItemVariant3:
-    type: Literal["fixed_price"] | None = field(
-        default=None, metadata={"wire_name": "type", "required": True}
-    )
-    duration_cycles: int | None = field(
-        default=None, metadata={"wire_name": "durationCycles", "required": True}
-    )
-    duration_interval: Literal["weekly", "monthly", "quarterly", "semiannual", "yearly"] | None = (
-        field(default=None, metadata={"wire_name": "durationInterval", "required": False})
-    )
-    prices: list[UpdateOfferParamsPhasesItemVariant3PricesItem] = field(
-        default_factory=list, metadata={"wire_name": "prices", "required": True}
-    )
-
-
-@dataclass
-class UpdateOfferParamsPhasesItemVariant3PricesItem:
+class UpdateOfferParamsPhasesItemPricesItem:
     currency: str = field(default="", metadata={"wire_name": "currency", "required": True})
     amount: int = field(default=0, metadata={"wire_name": "amount", "required": True})
 
@@ -5090,55 +5034,36 @@ class UpdatePlanDraftParamsCountriesItem:
 
 
 @dataclass
-class UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1:
+class UpdatePlanDraftParamsCountriesItemAddonPricesItem:
     addon_id: str = field(default="", metadata={"wire_name": "addonId", "required": True})
-    price: int = field(default=0, metadata={"wire_name": "price", "required": True})
-
-
-@dataclass
-class UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2:
-    addon_id: str = field(default="", metadata={"wire_name": "addonId", "required": True})
+    price: int | None = field(default=None, metadata={"wire_name": "price", "required": False})
     follow_base: Literal[True] | None = field(
-        default=None, metadata={"wire_name": "followBase", "required": True}
+        default=None, metadata={"wire_name": "followBase", "required": False}
     )
 
 
 @dataclass
-class UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1:
+class UpdatePlanDraftParamsCountriesItemCreditPackPricesItem:
     credit_pack_id: str = field(
         default="", metadata={"wire_name": "creditPackId", "required": True}
     )
-    price: int = field(default=0, metadata={"wire_name": "price", "required": True})
-
-
-@dataclass
-class UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2:
-    credit_pack_id: str = field(
-        default="", metadata={"wire_name": "creditPackId", "required": True}
-    )
+    price: int | None = field(default=None, metadata={"wire_name": "price", "required": False})
     follow_base: Literal[True] | None = field(
-        default=None, metadata={"wire_name": "followBase", "required": True}
+        default=None, metadata={"wire_name": "followBase", "required": False}
     )
 
 
 @dataclass
-class UpdatePlanDraftParamsCountriesItemPricesItemVariant1:
+class UpdatePlanDraftParamsCountriesItemPricesItem:
     billing_interval: (
         Literal["weekly", "monthly", "quarterly", "semiannual", "yearly", "one_time"] | None
     ) = field(default=None, metadata={"wire_name": "billingInterval", "required": True})
-    price: int = field(default=0, metadata={"wire_name": "price", "required": True})
+    price: int | None = field(default=None, metadata={"wire_name": "price", "required": False})
     included_balance: int | None = field(
         default=None, metadata={"wire_name": "includedBalance", "required": False}
     )
-
-
-@dataclass
-class UpdatePlanDraftParamsCountriesItemPricesItemVariant2:
-    billing_interval: (
-        Literal["weekly", "monthly", "quarterly", "semiannual", "yearly", "one_time"] | None
-    ) = field(default=None, metadata={"wire_name": "billingInterval", "required": True})
     follow_base: Literal[True] | None = field(
-        default=None, metadata={"wire_name": "followBase", "required": True}
+        default=None, metadata={"wire_name": "followBase", "required": False}
     )
 
 
@@ -5245,36 +5170,22 @@ class UpdatePlanParamsPlanCreditLimit:
 
 
 @dataclass
-class UpdatePlanParamsUnusedPlanBalanceVariant1:
-    type: Literal["expire"] | None = field(
-        default=None, metadata={"wire_name": "type", "required": True}
-    )
-
-
-@dataclass
-class UpdatePlanParamsUnusedPlanBalanceVariant2:
-    type: Literal["roll_over"] | None = field(
+class UpdatePlanParamsUnusedPlanBalance:
+    type: Literal["expire", "roll_over"] | None = field(
         default=None, metadata={"wire_name": "type", "required": True}
     )
     max_plan_balance: int | None = field(
-        default=None, metadata={"wire_name": "maxPlanBalance", "required": True}
+        default=None, metadata={"wire_name": "maxPlanBalance", "required": False}
     )
 
 
 @dataclass
-class UpdatePlanParamsUnusedPlanCreditsVariant1:
-    type: Literal["expire"] | None = field(
-        default=None, metadata={"wire_name": "type", "required": True}
-    )
-
-
-@dataclass
-class UpdatePlanParamsUnusedPlanCreditsVariant2:
-    type: Literal["roll_over"] | None = field(
+class UpdatePlanParamsUnusedPlanCredits:
+    type: Literal["expire", "roll_over"] | None = field(
         default=None, metadata={"wire_name": "type", "required": True}
     )
     max_plan_credits: int | None = field(
-        default=None, metadata={"wire_name": "maxPlanCredits", "required": True}
+        default=None, metadata={"wire_name": "maxPlanCredits", "required": False}
     )
 
 
@@ -5730,23 +5641,11 @@ class WebhookTest:
     livemode: bool = field(default=False, metadata={"wire_name": "livemode", "required": True})
 
 
-UpdatePlanDraftParamsCountriesItemCreditPackPricesItem = Union[
-    UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1,
-    UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2,
-]
-
-
 ReactivatedSubscriptionOfferApplicationPhasesItem = Union[
     ReactivatedSubscriptionOfferApplicationPhasesItemVariant1,
     ReactivatedSubscriptionOfferApplicationPhasesItemVariant2,
     ReactivatedSubscriptionOfferApplicationPhasesItemVariant3,
     ReactivatedSubscriptionOfferApplicationPhasesItemVariant4,
-]
-
-
-UpdatePlanDraftParamsCountriesItemAddonPricesItem = Union[
-    UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1,
-    UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2,
 ]
 
 
@@ -5770,12 +5669,6 @@ PlanChangeVariant3OfferApplicationPhasesItem = Union[
     PlanChangeVariant3OfferApplicationPhasesItemVariant2,
     PlanChangeVariant3OfferApplicationPhasesItemVariant3,
     PlanChangeVariant3OfferApplicationPhasesItemVariant4,
-]
-
-
-UpdatePlanDraftParamsCountriesItemPricesItem = Union[
-    UpdatePlanDraftParamsCountriesItemPricesItemVariant1,
-    UpdatePlanDraftParamsCountriesItemPricesItemVariant2,
 ]
 
 
@@ -5821,16 +5714,6 @@ SubscriptionOfferApplicationAppliesTo = Union[
 ]
 
 
-CreatePlanParamsUnusedPlanBalance = Union[
-    CreatePlanParamsUnusedPlanBalanceVariant1, CreatePlanParamsUnusedPlanBalanceVariant2
-]
-
-
-CreatePlanParamsUnusedPlanCredits = Union[
-    CreatePlanParamsUnusedPlanCreditsVariant1, CreatePlanParamsUnusedPlanCreditsVariant2
-]
-
-
 SubscriptionOfferApplicationPhase = Union[
     SubscriptionOfferApplicationPhaseVariant1,
     SubscriptionOfferApplicationPhaseVariant2,
@@ -5844,16 +5727,6 @@ TransactionPaymentContextRecovery = Union[
 ]
 
 
-UpdatePlanParamsUnusedPlanBalance = Union[
-    UpdatePlanParamsUnusedPlanBalanceVariant1, UpdatePlanParamsUnusedPlanBalanceVariant2
-]
-
-
-UpdatePlanParamsUnusedPlanCredits = Union[
-    UpdatePlanParamsUnusedPlanCreditsVariant1, UpdatePlanParamsUnusedPlanCreditsVariant2
-]
-
-
 FeatureAccessVariant2Consumption = Union[
     FeatureAccessVariant2ConsumptionVariant1,
     FeatureAccessVariant2ConsumptionVariant2,
@@ -5863,20 +5736,6 @@ FeatureAccessVariant2Consumption = Union[
 
 PaymentPaymentContextRecovery = Union[
     PaymentPaymentContextRecoveryVariant1, PaymentPaymentContextRecoveryVariant2
-]
-
-
-CreateOfferParamsPhasesItem = Union[
-    CreateOfferParamsPhasesItemVariant1,
-    CreateOfferParamsPhasesItemVariant2,
-    CreateOfferParamsPhasesItemVariant3,
-]
-
-
-UpdateOfferParamsPhasesItem = Union[
-    UpdateOfferParamsPhasesItemVariant1,
-    UpdateOfferParamsPhasesItemVariant2,
-    UpdateOfferParamsPhasesItemVariant3,
 ]
 
 
@@ -5965,11 +5824,9 @@ _DATACLASS_TYPES.update(
         "CreatedSubscriptionPlanVersion": CreatedSubscriptionPlanVersion,
         "CreatedSubscriptionScheduledPlanChange": CreatedSubscriptionScheduledPlanChange,
         "CreatedWebhook": CreatedWebhook,
-        "CreateOfferParamsPhasesItemVariant1": CreateOfferParamsPhasesItemVariant1,
-        "CreateOfferParamsPhasesItemVariant2": CreateOfferParamsPhasesItemVariant2,
-        "CreateOfferParamsPhasesItemVariant2AmountsItem": CreateOfferParamsPhasesItemVariant2AmountsItem,
-        "CreateOfferParamsPhasesItemVariant3": CreateOfferParamsPhasesItemVariant3,
-        "CreateOfferParamsPhasesItemVariant3PricesItem": CreateOfferParamsPhasesItemVariant3PricesItem,
+        "CreateOfferParamsPhasesItem": CreateOfferParamsPhasesItem,
+        "CreateOfferParamsPhasesItemAmountsItem": CreateOfferParamsPhasesItemAmountsItem,
+        "CreateOfferParamsPhasesItemPricesItem": CreateOfferParamsPhasesItemPricesItem,
         "CreatePlanExperimentParamsCurrenciesItem": CreatePlanExperimentParamsCurrenciesItem,
         "CreatePlanExperimentParamsPricesItem": CreatePlanExperimentParamsPricesItem,
         "CreatePlanExperimentParamsPricesItemRegionalPricesItem": CreatePlanExperimentParamsPricesItemRegionalPricesItem,
@@ -5979,10 +5836,8 @@ _DATACLASS_TYPES.update(
         "CreatePlanMoveParamsChangesItem": CreatePlanMoveParamsChangesItem,
         "CreatePlanParamsPlanBalanceLimit": CreatePlanParamsPlanBalanceLimit,
         "CreatePlanParamsPlanCreditLimit": CreatePlanParamsPlanCreditLimit,
-        "CreatePlanParamsUnusedPlanBalanceVariant1": CreatePlanParamsUnusedPlanBalanceVariant1,
-        "CreatePlanParamsUnusedPlanBalanceVariant2": CreatePlanParamsUnusedPlanBalanceVariant2,
-        "CreatePlanParamsUnusedPlanCreditsVariant1": CreatePlanParamsUnusedPlanCreditsVariant1,
-        "CreatePlanParamsUnusedPlanCreditsVariant2": CreatePlanParamsUnusedPlanCreditsVariant2,
+        "CreatePlanParamsUnusedPlanBalance": CreatePlanParamsUnusedPlanBalance,
+        "CreatePlanParamsUnusedPlanCredits": CreatePlanParamsUnusedPlanCredits,
         "CreatePlanVersionParamsCurrenciesItem": CreatePlanVersionParamsCurrenciesItem,
         "CreatePlanVersionParamsPricesItem": CreatePlanVersionParamsPricesItem,
         "CreatePlanVersionParamsPricesItemRegionalPricesItem": CreatePlanVersionParamsPricesItemRegionalPricesItem,
@@ -6240,27 +6095,20 @@ _DATACLASS_TYPES.update(
         "TransactionRetry": TransactionRetry,
         "TransactionsListResult": TransactionsListResult,
         "UpdateCustomerParamsAddress": UpdateCustomerParamsAddress,
-        "UpdateOfferParamsPhasesItemVariant1": UpdateOfferParamsPhasesItemVariant1,
-        "UpdateOfferParamsPhasesItemVariant2": UpdateOfferParamsPhasesItemVariant2,
-        "UpdateOfferParamsPhasesItemVariant2AmountsItem": UpdateOfferParamsPhasesItemVariant2AmountsItem,
-        "UpdateOfferParamsPhasesItemVariant3": UpdateOfferParamsPhasesItemVariant3,
-        "UpdateOfferParamsPhasesItemVariant3PricesItem": UpdateOfferParamsPhasesItemVariant3PricesItem,
+        "UpdateOfferParamsPhasesItem": UpdateOfferParamsPhasesItem,
+        "UpdateOfferParamsPhasesItemAmountsItem": UpdateOfferParamsPhasesItemAmountsItem,
+        "UpdateOfferParamsPhasesItemPricesItem": UpdateOfferParamsPhasesItemPricesItem,
         "UpdatePlanDraftParamsCountriesItem": UpdatePlanDraftParamsCountriesItem,
-        "UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1": UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1,
-        "UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2": UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2,
-        "UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1": UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1,
-        "UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2": UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2,
-        "UpdatePlanDraftParamsCountriesItemPricesItemVariant1": UpdatePlanDraftParamsCountriesItemPricesItemVariant1,
-        "UpdatePlanDraftParamsCountriesItemPricesItemVariant2": UpdatePlanDraftParamsCountriesItemPricesItemVariant2,
+        "UpdatePlanDraftParamsCountriesItemAddonPricesItem": UpdatePlanDraftParamsCountriesItemAddonPricesItem,
+        "UpdatePlanDraftParamsCountriesItemCreditPackPricesItem": UpdatePlanDraftParamsCountriesItemCreditPackPricesItem,
+        "UpdatePlanDraftParamsCountriesItemPricesItem": UpdatePlanDraftParamsCountriesItemPricesItem,
         "UpdatePlanDraftParamsPricesItem": UpdatePlanDraftParamsPricesItem,
         "UpdatePlanDraftParamsRules": UpdatePlanDraftParamsRules,
         "UpdatePlanFeatureParamsOverage": UpdatePlanFeatureParamsOverage,
         "UpdatePlanParamsPlanBalanceLimit": UpdatePlanParamsPlanBalanceLimit,
         "UpdatePlanParamsPlanCreditLimit": UpdatePlanParamsPlanCreditLimit,
-        "UpdatePlanParamsUnusedPlanBalanceVariant1": UpdatePlanParamsUnusedPlanBalanceVariant1,
-        "UpdatePlanParamsUnusedPlanBalanceVariant2": UpdatePlanParamsUnusedPlanBalanceVariant2,
-        "UpdatePlanParamsUnusedPlanCreditsVariant1": UpdatePlanParamsUnusedPlanCreditsVariant1,
-        "UpdatePlanParamsUnusedPlanCreditsVariant2": UpdatePlanParamsUnusedPlanCreditsVariant2,
+        "UpdatePlanParamsUnusedPlanBalance": UpdatePlanParamsUnusedPlanBalance,
+        "UpdatePlanParamsUnusedPlanCredits": UpdatePlanParamsUnusedPlanCredits,
         "UpdatePlanPriceParamsMarketPricesItem": UpdatePlanPriceParamsMarketPricesItem,
         "UpsertRegionalPricesParamsOverridesItem": UpsertRegionalPricesParamsOverridesItem,
         "UsageAdjustment": UsageAdjustment,
@@ -6292,14 +6140,6 @@ _DATACLASS_TYPES.update(
 
 _UNION_TYPES.update(
     {
-        "UpdatePlanDraftParamsCountriesItemCreditPackPricesItem": (
-            None,
-            {},
-            [
-                UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1,
-                UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2,
-            ],
-        ),
         "ReactivatedSubscriptionOfferApplicationPhasesItem": (
             "type",
             {
@@ -6309,14 +6149,6 @@ _UNION_TYPES.update(
                 "fixed_price": ReactivatedSubscriptionOfferApplicationPhasesItemVariant4,
             },
             [],
-        ),
-        "UpdatePlanDraftParamsCountriesItemAddonPricesItem": (
-            None,
-            {},
-            [
-                UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1,
-                UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2,
-            ],
         ),
         "ReactivatedSubscriptionOfferApplicationAppliesTo": (
             "type",
@@ -6346,14 +6178,6 @@ _UNION_TYPES.update(
                 "fixed_price": PlanChangeVariant3OfferApplicationPhasesItemVariant4,
             },
             [],
-        ),
-        "UpdatePlanDraftParamsCountriesItemPricesItem": (
-            None,
-            {},
-            [
-                UpdatePlanDraftParamsCountriesItemPricesItemVariant1,
-                UpdatePlanDraftParamsCountriesItemPricesItemVariant2,
-            ],
         ),
         "PlanChangeVariant1OfferApplicationAppliesTo": (
             "type",
@@ -6409,22 +6233,6 @@ _UNION_TYPES.update(
             },
             [],
         ),
-        "CreatePlanParamsUnusedPlanBalance": (
-            "type",
-            {
-                "expire": CreatePlanParamsUnusedPlanBalanceVariant1,
-                "roll_over": CreatePlanParamsUnusedPlanBalanceVariant2,
-            },
-            [],
-        ),
-        "CreatePlanParamsUnusedPlanCredits": (
-            "type",
-            {
-                "expire": CreatePlanParamsUnusedPlanCreditsVariant1,
-                "roll_over": CreatePlanParamsUnusedPlanCreditsVariant2,
-            },
-            [],
-        ),
         "SubscriptionOfferApplicationPhase": (
             "type",
             {
@@ -6443,22 +6251,6 @@ _UNION_TYPES.update(
             },
             [],
         ),
-        "UpdatePlanParamsUnusedPlanBalance": (
-            "type",
-            {
-                "expire": UpdatePlanParamsUnusedPlanBalanceVariant1,
-                "roll_over": UpdatePlanParamsUnusedPlanBalanceVariant2,
-            },
-            [],
-        ),
-        "UpdatePlanParamsUnusedPlanCredits": (
-            "type",
-            {
-                "expire": UpdatePlanParamsUnusedPlanCreditsVariant1,
-                "roll_over": UpdatePlanParamsUnusedPlanCreditsVariant2,
-            },
-            [],
-        ),
         "FeatureAccessVariant2Consumption": (
             "model",
             {
@@ -6473,24 +6265,6 @@ _UNION_TYPES.update(
             {
                 "payment_recovery": PaymentPaymentContextRecoveryVariant1,
                 "dunning_retry": PaymentPaymentContextRecoveryVariant2,
-            },
-            [],
-        ),
-        "CreateOfferParamsPhasesItem": (
-            "type",
-            {
-                "percentage": CreateOfferParamsPhasesItemVariant1,
-                "amount_off": CreateOfferParamsPhasesItemVariant2,
-                "fixed_price": CreateOfferParamsPhasesItemVariant3,
-            },
-            [],
-        ),
-        "UpdateOfferParamsPhasesItem": (
-            "type",
-            {
-                "percentage": UpdateOfferParamsPhasesItemVariant1,
-                "amount_off": UpdateOfferParamsPhasesItemVariant2,
-                "fixed_price": UpdateOfferParamsPhasesItemVariant3,
             },
             [],
         ),

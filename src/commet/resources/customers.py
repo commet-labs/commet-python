@@ -101,15 +101,15 @@ class CustomersResource:
         id: str,
         grant_id: str,
         *,
-        reason: str,
         duration: Literal["cycles", "until_date", "until_revoked"],
+        reason: str,
         duration_cycles: int | None = None,
         expires_at: str | None = None,
         idempotency_key: str | None = None,
     ) -> PlanGrant:
         """Keep the overlay for a number of the subscription's existing billing cycles, set an exact deadline, or leave it active until revoked. The billing anchor is never reset."""
         body = build_body(
-            reason=reason, duration=duration, duration_cycles=duration_cycles, expires_at=expires_at
+            duration=duration, reason=reason, duration_cycles=duration_cycles, expires_at=expires_at
         )
         return _parse_data(
             self._http.patch(
@@ -128,20 +128,20 @@ class CustomersResource:
         self,
         id: str,
         *,
+        duration: Literal["cycles", "until_date", "until_revoked"],
         subscription_id: str,
         plan_id: str,
         reason: str,
-        duration: Literal["cycles", "until_date", "until_revoked"],
         duration_cycles: int | None = None,
         expires_at: str | None = None,
         idempotency_key: str | None = None,
     ) -> PlanGrant:
         """Temporarily expand an active subscription's feature access using a higher plan in the same plan group. Billing, prices, periods, invoices, and the base subscription remain unchanged."""
         body = build_body(
+            duration=duration,
             subscription_id=subscription_id,
             plan_id=plan_id,
             reason=reason,
-            duration=duration,
             duration_cycles=duration_cycles,
             expires_at=expires_at,
         )

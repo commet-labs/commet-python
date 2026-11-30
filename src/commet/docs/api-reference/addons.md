@@ -48,9 +48,9 @@ Update an add-on's name, description, pricing, or the plans that sell it.
 - `name` (`str`, optional)
 - `description` (`str`, optional)
 - `base_price` (`int`, optional)
-- `included_units` (`int`, optional)
-- `overage_rate` (`int`, optional)
-- `plan_ids` (`list[str]`, optional) — Plans that sell the add-on, replacing the current ones. Empty means every plan; omitted keeps them. Removing a plan is rejected with addon_has_activations while a subscription of that plan has the add-on active.
+- `included_units` (`int`, optional) — Only on a metered add-on.
+- `overage_rate` (`int`, optional) — Only on a metered or balance add-on.
+- `plan_ids` (`list[str]`, optional) — Plans that sell the add-on, replacing the current ones. Empty means every plan; omitted keeps them. Removing a plan is rejected with addon_has_activations while a subscription of that plan has the add-on active. Each entry is a plan ID (`pln_…`) or a plan code.
 
 ### Request options
 
@@ -103,22 +103,15 @@ Create a new add-on linked to a feature. Each feature can only be assigned to on
 
 ### Parameters
 
+- `consumption_model` (`Literal["boolean", "metered", "credits", "balance"]`, required)
 - `name` (`str`, required)
 - `description` (`str`, optional)
 - `base_price` (`int`, required)
 - `feature_id` (`str`, required)
-- `plan_ids` (`list[str]`, optional) — Plans that sell the add-on. Omitted or empty, every plan sells it. Plans created later sell it too.
-- `consumption_model` (`Literal["boolean", "metered", "credits", "balance"]`, required)
-- `included_units` (`int`, optional)
-- `overage_rate` (`int`, optional)
-- `credit_cost` (`int`, optional)
-
-### Valid parameter combinations
-
-- `name` + `base_price` + `feature_id` + `consumption_model`
-- `name` + `base_price` + `feature_id` + `consumption_model` + `included_units` + `overage_rate`
-- `name` + `base_price` + `feature_id` + `consumption_model` + `credit_cost`
-- `name` + `base_price` + `feature_id` + `consumption_model` + `overage_rate`
+- `plan_ids` (`list[str]`, optional) — Plans that sell the add-on. Omitted or empty, every plan sells it. Plans created later sell it too. Each entry is a plan ID (`pln_…`) or a plan code.
+- `included_units` (`int`, optional) — Required when `consumptionModel` is `metered`. Only when `consumptionModel` is `metered`.
+- `overage_rate` (`int`, optional) — Required when `consumptionModel` is `metered` or `balance`. Only when `consumptionModel` is `metered` or `balance`.
+- `credit_cost` (`int`, optional) — Required when `consumptionModel` is `credits`. Only when `consumptionModel` is `credits`.
 
 ### Request options
 

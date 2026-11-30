@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import builtins
-from typing import Any
+from typing import Any, Literal
 
 from .._async_http import AsyncCommetHTTPClient
 from .._shared import build_body
@@ -35,6 +35,11 @@ class AsyncOffersResource:
         starts_at: str | None = None,
         ends_at: str | None = None,
         active: bool | None = None,
+        plan_ids: builtins.list[str] | None = None,
+        billing_interval: Literal[
+            "weekly", "monthly", "quarterly", "semiannual", "yearly", "one_time"
+        ]
+        | None = None,
         idempotency_key: str | None = None,
     ) -> Offer:
         """Replace reusable offer terms. Existing applications keep their immutable accepted terms."""
@@ -45,6 +50,8 @@ class AsyncOffersResource:
             starts_at=starts_at,
             ends_at=ends_at,
             active=active,
+            plan_ids=plan_ids,
+            billing_interval=billing_interval,
         )
         return _parse_data(
             await self._http.patch(f"/offers/{id}", body, idempotency_key=idempotency_key), Offer
@@ -70,9 +77,14 @@ class AsyncOffersResource:
         starts_at: str | None = None,
         ends_at: str | None = None,
         active: bool | None = None,
+        plan_ids: builtins.list[str] | None = None,
+        billing_interval: Literal[
+            "weekly", "monthly", "quarterly", "semiannual", "yearly", "one_time"
+        ]
+        | None = None,
         idempotency_key: str | None = None,
     ) -> Offer:
-        """Create reusable offer terms without assigning a plan, price, eligibility rule, or distribution channel."""
+        """Create reusable offer terms. An offer applies to any plan and billing interval unless `planIds` or `billingInterval` limit it."""
         body = build_body(
             name=name,
             phases=phases,
@@ -80,6 +92,8 @@ class AsyncOffersResource:
             starts_at=starts_at,
             ends_at=ends_at,
             active=active,
+            plan_ids=plan_ids,
+            billing_interval=billing_interval,
         )
         return _parse_data(
             await self._http.post("/offers", body, idempotency_key=idempotency_key), Offer

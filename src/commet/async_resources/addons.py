@@ -68,10 +68,10 @@ class AsyncAddonsResource:
     async def create(
         self,
         *,
+        consumption_model: Literal["boolean", "metered", "credits", "balance"],
         name: str,
         base_price: int,
         feature_id: str,
-        consumption_model: Literal["boolean", "metered", "credits", "balance"],
         description: str | None = None,
         plan_ids: builtins.list[str] | None = None,
         included_units: int | None = None,
@@ -81,12 +81,12 @@ class AsyncAddonsResource:
     ) -> Addon:
         """Create a new add-on linked to a feature. Each feature can only be assigned to one add-on."""
         body = build_body(
+            consumption_model=consumption_model,
             name=name,
             description=description,
             base_price=base_price,
             feature_id=feature_id,
             plan_ids=plan_ids,
-            consumption_model=consumption_model,
             included_units=included_units,
             overage_rate=overage_rate,
             credit_cost=credit_cost,

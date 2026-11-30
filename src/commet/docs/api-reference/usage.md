@@ -35,17 +35,12 @@ Track a usage event for a metered feature. Deducts from balance/credits if appli
 - `event_id` (`str`, optional)
 - `timestamp` (`str`, optional)
 - `properties` (`list[TrackUsageParamsPropertiesItem]`, optional)
-- `model` (`str`, optional)
-- `input_tokens` (`int`, optional)
-- `output_tokens` (`int`, optional)
-- `value` (`float`, optional)
-- `cache_read_tokens` (`int`, optional)
-- `cache_write_tokens` (`int`, optional)
-
-### Valid parameter combinations
-
-- `feature_code` + `customer_id` + `model` + `input_tokens` + `output_tokens`
-- `feature_code` + `customer_id`
+- `model` (`str`, optional) — Required when `inputTokens`, `outputTokens`, `cacheReadTokens` or `cacheWriteTokens` is sent. Cannot be combined with `value`.
+- `input_tokens` (`int`, optional) — Required when `model`, `outputTokens`, `cacheReadTokens` or `cacheWriteTokens` is sent. Cannot be combined with `value`.
+- `output_tokens` (`int`, optional) — Required when `model`, `inputTokens`, `cacheReadTokens` or `cacheWriteTokens` is sent. Cannot be combined with `value`.
+- `value` (`float`, optional) — Defaults to `1` unless `model` is sent. Cannot be combined with `model`, `inputTokens`, `outputTokens`, `cacheReadTokens` or `cacheWriteTokens`.
+- `cache_read_tokens` (`int`, optional) — Requires `model`, `inputTokens` and `outputTokens`. Cannot be combined with `value`.
+- `cache_write_tokens` (`int`, optional) — Requires `model`, `inputTokens` and `outputTokens`. Cannot be combined with `value`.
 
 ### Request options
 

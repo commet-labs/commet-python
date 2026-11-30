@@ -90,7 +90,7 @@ Create a hosted payment link. Returns a url the customer opens to pay with any c
 
 ### Parameters
 
-- `amount` (`int`, required)
+- `amount` (`int`, required) — In the currency's minor unit, at least the currency's minimum charge.
 - `currency` (`str`, required)
 - `customer_id` (`str`, optional)
 - `description` (`str`, required)
