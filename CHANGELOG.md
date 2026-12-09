@@ -1,5 +1,15 @@
 # Changelog
 
+## 9.15.0
+
+- `usage.check` and `feature_access.get` answer for Commet when it does not answer: after the client's retries, a 5xx, a timeout or a network error returns `UsageCheckFallback` or `FeatureAccessFallback`, with `allowed` and `fallback` set to `True` plus the feature code (and the quantity) you sent, instead of raising. A 4xx still raises. Both clients, sync and async.
+- `usage.check` returns its typed `UsageCheckVariant…` object on a normal answer; it used to return a plain `dict`.
+- `plans.update_draft` accepts volume prices: `credit_purchase_tiers` for credit purchases and `top_up_tiers` for balance top-ups.
+- Payment methods include `PaymentMethod.NEQUI`, accepted in `payment_method_types` when creating a subscription.
+- A usage check on an unlimited metered feature returns `remaining=None`.
+- New error `service_unavailable` (503 with `Retry-After`) while Commet cannot reach its database; the client retries it like other 503s.
+- The bundled docs match the current documentation.
+
 ## 9.14.0
 
 - Point the client at another Commet host with the `base_url` option or the `COMMET_BASE_URL` environment variable, in the sync and async clients (the option wins; production is the default).
