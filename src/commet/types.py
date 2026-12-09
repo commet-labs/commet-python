@@ -193,6 +193,7 @@ class PaymentMethod(str, Enum):
     SMARTPIX = "smartpix"
     APPLE_PAY = "apple_pay"
     LINK = "link"
+    NEQUI = "nequi"
 
 
 class PaymentProvider(str, Enum):
@@ -1287,6 +1288,15 @@ class Feature:
         default=None, metadata={"wire_name": "object", "required": True}
     )
     livemode: bool = field(default=False, metadata={"wire_name": "livemode", "required": True})
+
+
+@dataclass
+class FeatureAccessFallback:
+    """What the SDK returns in place of FeatureAccess when Commet does not answer: a 5xx, a timeout or a network error after the SDK's retries. Access is granted so an outage never blocks your product."""
+
+    allowed: Literal[True] = field(metadata={"wire_name": "allowed", "required": True})
+    fallback: Literal[True] = field(metadata={"wire_name": "fallback", "required": True})
+    code: str = field(metadata={"wire_name": "code", "required": True})
 
 
 @dataclass
@@ -5143,6 +5153,24 @@ class UpdatePlanDraftParamsRules:
     top_up_minimum: int | None = field(
         default=None, metadata={"wire_name": "topUpMinimum", "required": False}
     )
+    credit_purchase_tiers: list[UpdatePlanDraftParamsRulesCreditPurchaseTiersItem] | None = field(
+        default=None, metadata={"wire_name": "creditPurchaseTiers", "required": False}
+    )
+    top_up_tiers: list[UpdatePlanDraftParamsRulesTopUpTiersItem] | None = field(
+        default=None, metadata={"wire_name": "topUpTiers", "required": False}
+    )
+
+
+@dataclass
+class UpdatePlanDraftParamsRulesCreditPurchaseTiersItem:
+    from_quantity: int = field(default=0, metadata={"wire_name": "fromQuantity", "required": True})
+    unit_price: int = field(default=0, metadata={"wire_name": "unitPrice", "required": True})
+
+
+@dataclass
+class UpdatePlanDraftParamsRulesTopUpTiersItem:
+    from_amount: int = field(default=0, metadata={"wire_name": "fromAmount", "required": True})
+    unit_price: int = field(default=0, metadata={"wire_name": "unitPrice", "required": True})
 
 
 @dataclass
@@ -5252,6 +5280,16 @@ class UsageAdjustment:
 
 
 @dataclass
+class UsageCheckFallback:
+    """What the SDK returns in place of UsageCheck when Commet does not answer: a 5xx, a timeout or a network error after the SDK's retries. Access is granted so an outage never blocks your product."""
+
+    allowed: Literal[True] = field(metadata={"wire_name": "allowed", "required": True})
+    fallback: Literal[True] = field(metadata={"wire_name": "fallback", "required": True})
+    feature_code: str = field(metadata={"wire_name": "featureCode", "required": True})
+    quantity: int = field(metadata={"wire_name": "quantity", "required": True})
+
+
+@dataclass
 class UsageCheckVariant1:
     allowed: bool = field(default=False, metadata={"wire_name": "allowed", "required": True})
     subscription_status: str = field(
@@ -5265,7 +5303,9 @@ class UsageCheckVariant1:
         default=None, metadata={"wire_name": "consumptionModel", "required": True}
     )
     current: float = field(default=0.0, metadata={"wire_name": "current", "required": True})
-    remaining: float = field(default=0.0, metadata={"wire_name": "remaining", "required": True})
+    remaining: float | None = field(
+        default=None, metadata={"wire_name": "remaining", "required": True}
+    )
     unlimited: bool = field(default=False, metadata={"wire_name": "unlimited", "required": True})
     included: float = field(default=0.0, metadata={"wire_name": "included", "required": True})
     overage_enabled: bool = field(
@@ -6104,6 +6144,8 @@ _DATACLASS_TYPES.update(
         "UpdatePlanDraftParamsCountriesItemPricesItem": UpdatePlanDraftParamsCountriesItemPricesItem,
         "UpdatePlanDraftParamsPricesItem": UpdatePlanDraftParamsPricesItem,
         "UpdatePlanDraftParamsRules": UpdatePlanDraftParamsRules,
+        "UpdatePlanDraftParamsRulesCreditPurchaseTiersItem": UpdatePlanDraftParamsRulesCreditPurchaseTiersItem,
+        "UpdatePlanDraftParamsRulesTopUpTiersItem": UpdatePlanDraftParamsRulesTopUpTiersItem,
         "UpdatePlanFeatureParamsOverage": UpdatePlanFeatureParamsOverage,
         "UpdatePlanParamsPlanBalanceLimit": UpdatePlanParamsPlanBalanceLimit,
         "UpdatePlanParamsPlanCreditLimit": UpdatePlanParamsPlanCreditLimit,
@@ -6339,7 +6381,7 @@ _UNION_TYPES.update(
             [],
         ),
         "UsageCheck": (
-            "consumptionModel",
+            "consumption_model",
             {
                 "metered": UsageCheckVariant1,
                 "credits": UsageCheckVariant2,

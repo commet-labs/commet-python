@@ -13,7 +13,7 @@
   "platformDocumentation": {
     "source": "commet-labs/docs",
     "index": "platform-documentation.md",
-    "count": 98,
+    "count": 99,
     "entries": [
       "documentation/introduction.md",
       "documentation/create-api-key.md",
@@ -76,6 +76,7 @@
       "documentation/finance/acceptable-use.md",
       "documentation/finance/supported-countries.md",
       "documentation/finance/payouts-verification.md",
+      "documentation/finance/taxes.md",
       "documentation/finance/local-currency-taxes.md",
       "documentation/finance/merchant-of-record.md",
       "documentation/platform/organization-settings.md",
@@ -117,7 +118,7 @@
   },
   "errorReferences": {
     "index": "errors/index.md",
-    "count": 100,
+    "count": 101,
     "entries": [
       {
         "code": "validation_error",
@@ -718,6 +719,12 @@
         "type": "internal_error",
         "documentation": "errors/internal_error.md",
         "canonicalUrl": "/docs/api-reference/2026-08-27/errors/internal_error.md"
+      },
+      {
+        "code": "service_unavailable",
+        "type": "internal_error",
+        "documentation": "errors/service_unavailable.md",
+        "canonicalUrl": "/docs/api-reference/2026-08-27/errors/service_unavailable.md"
       }
     ]
   },
