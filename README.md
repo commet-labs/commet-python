@@ -43,6 +43,8 @@ commet.usage.track(
 SDK v9 exposes independent Offers, top-level Markets, and selectable `price_id` variants:
 
 ```python
+from commet import CreateOfferParamsPhasesItem
+
 market = commet.markets.create(
     name="Argentina",
     country_codes=["AR"],
@@ -50,7 +52,13 @@ market = commet.markets.create(
 
 offer = commet.offers.create(
     name="First three months at 25% off",
-    phases=[{"type": "percentage", "percentage": 2500, "duration_cycles": 3}],
+    phases=[
+        CreateOfferParamsPhasesItem(
+            type="percentage",
+            duration_cycles=3,
+            percentage=2500,  # basis points: 2500 = 25%
+        )
+    ],
 )
 ```
 
