@@ -5,11 +5,13 @@ from __future__ import annotations
 import builtins
 
 from .._async_http import AsyncCommetHTTPClient
+from .._http import is_commet_unavailable
 from .._shared import build_body
 from ..types import (
     TrackUsageParamsPropertiesItem,
     UsageAdjustment,
     UsageCheck,
+    UsageCheckFallback,
     UsageEvent,
     _parse_data,
     _parse_union_data,
@@ -27,13 +29,23 @@ class AsyncUsageResource:
         feature_code: str,
         quantity: int | None = None,
         idempotency_key: str | None = None,
-    ) -> UsageCheck:
-        """Check if a customer can consume a feature before actual consumption. Returns availability and cost estimates based on the plan's consumption model."""
+    ) -> UsageCheck | UsageCheckFallback:
+        """Check if a customer can consume a feature before actual consumption. Returns availability and cost estimates based on the plan's consumption model. When Commet does not answer (a 5xx, a timeout or a network error after the retries), the SDK returns UsageCheckFallback with allowed and fallback set to true instead of failing, so an outage never blocks access."""
         body = build_body(customer_id=customer_id, feature_code=feature_code, quantity=quantity)
-        return _parse_union_data(
-            await self._http.post("/usage/check", body, idempotency_key=idempotency_key),
-            "UsageCheck",
-        )
+        try:
+            return _parse_union_data(
+                await self._http.post("/usage/check", body, idempotency_key=idempotency_key),
+                "UsageCheck",
+            )
+        except Exception as error:
+            if not is_commet_unavailable(error):
+                raise
+            return UsageCheckFallback(
+                allowed=True,
+                fallback=True,
+                feature_code=feature_code,
+                quantity=quantity if quantity is not None else 1,
+            )
 
     async def track(
         self,

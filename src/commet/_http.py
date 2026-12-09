@@ -42,6 +42,12 @@ class ApiResponse(Generic[T]):
 _BODY_METHODS = frozenset({"POST", "PUT", "PATCH"})
 
 
+def is_commet_unavailable(error: BaseException) -> bool:
+    if isinstance(error, CommetAPIError):
+        return error.status_code is not None and error.status_code >= 500
+    return isinstance(error, httpx.TransportError)
+
+
 class CommetHTTPClient:
     def __init__(
         self,

@@ -1055,6 +1055,7 @@ class PayoutFailedData:
 @dataclass
 class WebhookEvent:
     event: str
+    id: str = ""
     timestamp: str = ""
     organizationId: str = ""
     mode: str = ""
