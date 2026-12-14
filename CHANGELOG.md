@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.17.0
+
+- Purchased credits and loaded balance can expire a number of months after each purchase. `plans.create`, `plans.update` and `plans.update_draft` (`rules.purchase_expiry`) take `purchase_expiry` with `count`, from 1 to 120, and `interval` `"month"`. `Plan` returns `purchase_expiry`, `None` when purchases never expire.
+- `Subscription` returns `credits.next_expiration` and `balance.next_expiration`: the purchased `amount` that expires next and its `expires_at`, or `None` when nothing purchased has an expiry date.
+- New webhook events `credits.purchase_expired` and `balance.purchase_expired`, with `CreditsPurchaseExpiredData` and `BalancePurchaseExpiredData`.
+- The bundled docs match the current documentation.
+
 ## 9.16.0
 
 - Credit packs are retired. Customers buy credits by quantity at the plan's price per credit: `subscriptions.purchase_credits` with `quantity`. A purchase with `credit_pack_id` is rejected with `credit_pack_not_found` and charges nothing.
