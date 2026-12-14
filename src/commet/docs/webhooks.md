@@ -683,7 +683,7 @@ Fired when non-purchase credits are granted to a subscription: plan-included cre
 
 ## credits.purchased
 
-Fired when a customer buys a credit pack or a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.
+Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.
 
 - `subscriptionId` (`str`)
 - `customerId` (`str`)

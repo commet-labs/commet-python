@@ -51,8 +51,5 @@ class PayoutsResource:
         )
 
     def complete_verification(self, *, idempotency_key: str | None = None) -> None:
-        """
-        Deprecated. Complete business and identity verification in the Commet dashboard. This endpoint no longer accepts or processes KYC data.
-        Deprecated.
-        """
+        """Deprecated. Complete business and identity verification in the Commet dashboard. This endpoint no longer accepts or processes KYC data."""
         return _data(self._http.post("/payouts/verification", idempotency_key=idempotency_key))

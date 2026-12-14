@@ -17,10 +17,7 @@ class TestClockResource:
         self._http = http
 
     def process_billing(self, *, idempotency_key: str | None = None) -> None:
-        """
-        Deprecated. POST /test-clock now advances time and processes every due billing deadline in one durable run.
-        Deprecated.
-        """
+        """Deprecated. POST /test-clock now advances time and processes every due billing deadline in one durable run."""
         return _data(
             self._http.post("/test-clock/process-billing", idempotency_key=idempotency_key)
         )

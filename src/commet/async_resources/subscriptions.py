@@ -200,7 +200,7 @@ class AsyncSubscriptionsResource:
         success_url: str | None = None,
         idempotency_key: str | None = None,
     ) -> CreditGrant:
-        """Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan's price per credit and minimum. A quantity that reaches one of the plan's volume prices pays the highest one it reaches on every credit. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the purchase and saves the method. A credit pack that the subscription's plan version does not sell is rejected with credit_pack_unavailable."""
+        """Purchase a whole credit quantity at the subscription plan's price per credit and minimum. A quantity that reaches one of the plan's volume prices pays the highest one it reaches on every credit. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the purchase and saves the method."""
         body = build_body(credit_pack_id=credit_pack_id, quantity=quantity, success_url=success_url)
         return _parse_data(
             await self._http.post(
