@@ -1,5 +1,15 @@
 # Changelog
 
+## 9.16.0
+
+- Credit packs are retired. Customers buy credits by quantity at the plan's price per credit: `subscriptions.purchase_credits` with `quantity`. A purchase with `credit_pack_id` is rejected with `credit_pack_not_found` and charges nothing.
+- `credit_packs.list`, `credit_packs.create`, `credit_packs.update` and `credit_packs.delete` are deprecated. `list` always returns an empty list. `create`, `update` and `delete` no longer take pack fields, return `None`, and the API answers them with `410 endpoint_deprecated`.
+- Removed: the `CreditPack` type. Code that passes pack fields to these methods raises `TypeError`; those calls already fail at the API.
+- The `credit_pack_unavailable` error no longer exists.
+- Plans return an empty `credit_packs` list for every country, `plans.update_draft` only accepts an empty `credit_pack_prices`, and the `credits.purchased` webhook's `credit_pack_name` reads `Credit purchase`.
+- `CreateApiKeyParamsPermissions` takes `credit_pack` last, after `api_key`. Keyword arguments are unaffected; code that passes the permissions positionally must move `credit_pack` to the end, or each permission from `offer` on lands on the wrong resource.
+- The bundled docs match the current documentation.
+
 ## 9.15.0
 
 - `usage.check` and `feature_access.get` answer for Commet when it does not answer: after the client's retries, a 5xx, a timeout or a network error returns `UsageCheckFallback` or `FeatureAccessFallback`, with `allowed` and `fallback` set to `True` plus the feature code (and the quantity) you sent, instead of raising. A 4xx still raises. Both clients, sync and async.
