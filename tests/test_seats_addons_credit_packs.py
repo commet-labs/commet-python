@@ -6,13 +6,11 @@ import pytest
 import respx
 from httpx import Response
 
-from commet import Commet
+from commet import Commet, CommetAPIError
 from commet.async_client import AsyncCommet
 from commet.types import (
     ActiveAddon,
     Addon,
-    CreditPack,
-    CreditPackListItem,
     FeatureType,
     SeatBalance,
     SeatEvent,
@@ -223,52 +221,37 @@ class TestAddons:
 
 
 class TestCreditPacks:
-    def test_create_sends_body_and_parses(self, mock_api: respx.MockRouter) -> None:
+    def test_create_sends_no_fields_and_raises_endpoint_deprecated(
+        self, mock_api: respx.MockRouter
+    ) -> None:
         route = mock_api.post("/credit-packs").mock(
             return_value=Response(
-                200,
+                410,
                 json={
-                    "success": True,
-                    "data": {
-                        "id": "cp_1",
-                        "name": "1000 Credits",
-                        "credits": 1000,
-                        "price": 5000,
-                        "currency": "usd",
-                        "isActive": True,
-                        "object": "credit_pack",
-                    },
+                    "error": {
+                        "type": "not_found_error",
+                        "code": "endpoint_deprecated",
+                        "message": "This endpoint is no longer available.",
+                    }
                 },
             )
         )
         with Commet(api_key="ck_test_123") as client:
-            result = client.credit_packs.create(name="1000 Credits", credits=1000, price=5000)
+            with pytest.raises(CommetAPIError) as exc_info:
+                client.credit_packs.create()
 
-        assert isinstance(result, CreditPack)
-        assert result.credits == 1000
-        assert result.is_active is True
+        assert exc_info.value.status_code == 410
+        assert exc_info.value.code == "endpoint_deprecated"
+        assert not route.calls.last.request.content
 
-        sent = json.loads(route.calls.last.request.content)
-        assert sent == {"name": "1000 Credits", "credits": 1000, "price": 5000}
-
-    def test_list_parses_each_pack(self, mock_api: respx.MockRouter) -> None:
+    def test_list_returns_the_always_empty_list(self, mock_api: respx.MockRouter) -> None:
         mock_api.get("/credit-packs").mock(
-            return_value=Response(
-                200,
-                json={
-                    "object": "list",
-                    "data": [
-                        {"id": "cp_1", "name": "Small", "credits": 100, "price": 500},
-                        {"id": "cp_2", "name": "Large", "credits": 1000, "price": 4500},
-                    ],
-                },
-            )
+            return_value=Response(200, json={"object": "list", "data": [], "hasMore": False})
         )
         with Commet(api_key="ck_test_123") as client:
             result = client.credit_packs.list()
 
-        assert all(isinstance(p, CreditPackListItem) for p in result.data)
-        assert result.data[1].credits == 1000
+        assert result.data == []
 
 
 @pytest.mark.asyncio

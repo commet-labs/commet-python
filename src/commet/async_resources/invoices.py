@@ -43,10 +43,7 @@ class AsyncInvoicesResource:
         )
 
     async def update_status(self, id: str, *, idempotency_key: str | None = None) -> None:
-        """
-        Deprecated. No longer changes the invoice. An invoice is paid when its charge settles: to collect a past-due subscription, reactivate it or send the customer a recovery link.
-        Deprecated.
-        """
+        """Deprecated. No longer changes the invoice. An invoice is paid when its charge settles: to collect a past-due subscription, reactivate it or send the customer a recovery link."""
         return _data(
             await self._http.patch(f"/invoices/{id}/status", idempotency_key=idempotency_key)
         )

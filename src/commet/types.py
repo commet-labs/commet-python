@@ -549,9 +549,6 @@ class CreateApiKeyParamsPermissions:
     addon: list[Literal["read", "write"]] | None = field(
         default=None, metadata={"wire_name": "addon", "required": False}
     )
-    credit_pack: list[Literal["read", "write"]] | None = field(
-        default=None, metadata={"wire_name": "credit_pack", "required": False}
-    )
     offer: list[Literal["read", "write"]] | None = field(
         default=None, metadata={"wire_name": "offer", "required": False}
     )
@@ -578,6 +575,9 @@ class CreateApiKeyParamsPermissions:
     )
     api_key: list[Literal["read", "write"]] | None = field(
         default=None, metadata={"wire_name": "api_key", "required": False}
+    )
+    credit_pack: list[Literal["read", "write"]] | None = field(
+        default=None, metadata={"wire_name": "credit_pack", "required": False}
     )
 
 
@@ -974,27 +974,6 @@ class CreditGrant:
         default=None, metadata={"wire_name": "checkoutUrl", "required": False}
     )
     object: Literal["credit_grant"] | None = field(
-        default=None, metadata={"wire_name": "object", "required": True}
-    )
-    livemode: bool = field(default=False, metadata={"wire_name": "livemode", "required": True})
-
-
-@dataclass
-class CreditPack:
-    id: str = field(default="", metadata={"wire_name": "id", "required": True})
-    name: str = field(default="", metadata={"wire_name": "name", "required": True})
-    description: str | None = field(
-        default=None, metadata={"wire_name": "description", "required": True}
-    )
-    credits: int = field(default=0, metadata={"wire_name": "credits", "required": True})
-    price: int = field(default=0, metadata={"wire_name": "price", "required": True})
-    plan_ids: list[str] = field(
-        default_factory=list, metadata={"wire_name": "planIds", "required": True}
-    )
-    is_active: bool = field(default=False, metadata={"wire_name": "isActive", "required": True})
-    created_at: str = field(default="", metadata={"wire_name": "createdAt", "required": True})
-    updated_at: str = field(default="", metadata={"wire_name": "updatedAt", "required": True})
-    object: Literal["credit_pack"] | None = field(
         default=None, metadata={"wire_name": "object", "required": True}
     )
     livemode: bool = field(default=False, metadata={"wire_name": "livemode", "required": True})
@@ -5882,7 +5861,6 @@ _DATACLASS_TYPES.update(
         "CreatePlanVersionParamsPricesItem": CreatePlanVersionParamsPricesItem,
         "CreatePlanVersionParamsPricesItemRegionalPricesItem": CreatePlanVersionParamsPricesItemRegionalPricesItem,
         "CreditGrant": CreditGrant,
-        "CreditPack": CreditPack,
         "CreditPackListItem": CreditPackListItem,
         "CreditPacksListResult": CreditPacksListResult,
         "Customer": Customer,

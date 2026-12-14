@@ -8,17 +8,11 @@ API version: `2026-08-27`
 
 `PATCH /credit-packs/{id}` · operation `update-credit-pack`
 
-Update a credit pack's name, description, credits, price, active status, or the plans that sell it.
+Deprecated. Credit packs no longer exist and nothing changes. Customers buy credits by quantity at the plan's price per credit.
 
 ### Parameters
 
 - `id` (`str`, required)
-- `name` (`str`, optional)
-- `description` (`str`, optional)
-- `credits` (`int`, optional)
-- `price` (`int`, optional)
-- `is_active` (`bool`, optional)
-- `plan_ids` (`list[str]`, optional) — Plans that sell the credit pack, replacing the current ones. Empty means every plan; omitted keeps them. Each entry is a plan ID (`pln_…`) or a plan code.
 
 ### Request options
 
@@ -26,7 +20,7 @@ Update a credit pack's name, description, credits, price, active status, or the 
 
 ### Returns
 
-`CreditPack`
+`void`
 
 ## delete
 
@@ -34,7 +28,7 @@ Update a credit pack's name, description, credits, price, active status, or the 
 
 `DELETE /credit-packs/{id}` · operation `delete-credit-pack`
 
-Soft-delete a credit pack.
+Deprecated. Credit packs no longer exist and nothing changes. Customers buy credits by quantity at the plan's price per credit.
 
 ### Parameters
 
@@ -42,7 +36,7 @@ Soft-delete a credit pack.
 
 ### Returns
 
-`DeletedObject`
+`void`
 
 ## list
 
@@ -50,7 +44,7 @@ Soft-delete a credit pack.
 
 `GET /credit-packs` · operation `list-credit-packs`
 
-List all active credit packs.
+Deprecated. Always an empty list: customers buy credits by quantity at the plan's price per credit.
 
 ### Returns
 
@@ -62,16 +56,7 @@ List all active credit packs.
 
 `POST /credit-packs` · operation `create-credit-pack`
 
-Create a new credit pack.
-
-### Parameters
-
-- `name` (`str`, required)
-- `description` (`str`, optional)
-- `credits` (`int`, required)
-- `price` (`int`, required)
-- `is_active` (`bool`, optional)
-- `plan_ids` (`list[str]`, optional) — Plans that sell the credit pack. Omitted or empty, every plan sells it. Plans created later sell it too. Each entry is a plan ID (`pln_…`) or a plan code.
+Deprecated. Credit packs no longer exist and nothing changes. Customers buy credits by quantity at the plan's price per credit.
 
 ### Request options
 
@@ -79,4 +64,4 @@ Create a new credit pack.
 
 ### Returns
 
-`CreditPack`
+`void`

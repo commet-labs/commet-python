@@ -563,7 +563,7 @@ class AsyncPlansResource:
     async def compare_versions(
         self, id: str, version_id: str, *, against: str
     ) -> PlanVersionComparison:
-        """List what changes from one version of a plan to another: prices, trials, features, rules, add-ons, credit packs and countries."""
+        """List what changes from one version of a plan to another: prices, trials, features, rules, add-ons and countries."""
         query = build_body(against=against)
         return _parse_data(
             await self._http.get(f"/plans/{id}/versions/{version_id}/changes", query),
