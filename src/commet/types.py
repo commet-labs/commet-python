@@ -911,6 +911,14 @@ class CreatePlanParamsPlanCreditLimit:
 
 
 @dataclass
+class CreatePlanParamsPurchaseExpiry:
+    count: int = field(default=0, metadata={"wire_name": "count", "required": True})
+    interval: Literal["month"] | None = field(
+        default=None, metadata={"wire_name": "interval", "required": True}
+    )
+
+
+@dataclass
 class CreatePlanParamsUnusedPlanBalance:
     type: Literal["expire", "roll_over"] | None = field(
         default=None, metadata={"wire_name": "type", "required": True}
@@ -2132,6 +2140,9 @@ class Plan:
     plan_balance_limit: PlanPlanBalanceLimit | None = field(
         default=None, metadata={"wire_name": "planBalanceLimit", "required": True}
     )
+    purchase_expiry: PlanPurchaseExpiry | None = field(
+        default=None, metadata={"wire_name": "purchaseExpiry", "required": True}
+    )
     sort_order: int = field(default=0, metadata={"wire_name": "sortOrder", "required": True})
     plan_group_id: str | None = field(
         default=None, metadata={"wire_name": "planGroupId", "required": True}
@@ -3128,6 +3139,14 @@ class PlanPricesItemRegionalPricesItem:
 
 
 @dataclass
+class PlanPurchaseExpiry:
+    count: int = field(default=0, metadata={"wire_name": "count", "required": True})
+    interval: Literal["month"] | None = field(
+        default=None, metadata={"wire_name": "interval", "required": True}
+    )
+
+
+@dataclass
 class PlanRegionalPricing:
     price_id: str = field(default="", metadata={"wire_name": "priceId", "required": True})
     overrides: list[PlanRegionalPricingOverridesItem] = field(
@@ -4067,7 +4086,16 @@ class SubscriptionBalance:
     currency: str = field(default="", metadata={"wire_name": "currency", "required": True})
     plan: float | None = field(default=None, metadata={"wire_name": "plan", "required": False})
     purchased: float = field(default=0.0, metadata={"wire_name": "purchased", "required": True})
+    next_expiration: SubscriptionBalanceNextExpiration | None = field(
+        default=None, metadata={"wire_name": "nextExpiration", "required": True}
+    )
     total: float | None = field(default=None, metadata={"wire_name": "total", "required": False})
+
+
+@dataclass
+class SubscriptionBalanceNextExpiration:
+    amount: float = field(default=0.0, metadata={"wire_name": "amount", "required": True})
+    expires_at: str = field(default="", metadata={"wire_name": "expiresAt", "required": True})
 
 
 @dataclass
@@ -4085,8 +4113,17 @@ class SubscriptionCredits:
     )
     included: float = field(default=0.0, metadata={"wire_name": "included", "required": True})
     purchased: float = field(default=0.0, metadata={"wire_name": "purchased", "required": True})
+    next_expiration: SubscriptionCreditsNextExpiration | None = field(
+        default=None, metadata={"wire_name": "nextExpiration", "required": True}
+    )
     plan: float | None = field(default=None, metadata={"wire_name": "plan", "required": False})
     total: float | None = field(default=None, metadata={"wire_name": "total", "required": False})
+
+
+@dataclass
+class SubscriptionCreditsNextExpiration:
+    amount: float = field(default=0.0, metadata={"wire_name": "amount", "required": True})
+    expires_at: str = field(default="", metadata={"wire_name": "expiresAt", "required": True})
 
 
 @dataclass
@@ -5123,6 +5160,9 @@ class UpdatePlanDraftParamsRules:
     purchases_enabled: bool | None = field(
         default=None, metadata={"wire_name": "purchasesEnabled", "required": False}
     )
+    purchase_expiry: UpdatePlanDraftParamsRulesPurchaseExpiry | None = field(
+        default=None, metadata={"wire_name": "purchaseExpiry", "required": False}
+    )
     credit_purchase_unit_price: int | None = field(
         default=None, metadata={"wire_name": "creditPurchaseUnitPrice", "required": False}
     )
@@ -5144,6 +5184,14 @@ class UpdatePlanDraftParamsRules:
 class UpdatePlanDraftParamsRulesCreditPurchaseTiersItem:
     from_quantity: int = field(default=0, metadata={"wire_name": "fromQuantity", "required": True})
     unit_price: int = field(default=0, metadata={"wire_name": "unitPrice", "required": True})
+
+
+@dataclass
+class UpdatePlanDraftParamsRulesPurchaseExpiry:
+    count: int = field(default=0, metadata={"wire_name": "count", "required": True})
+    interval: Literal["month"] | None = field(
+        default=None, metadata={"wire_name": "interval", "required": True}
+    )
 
 
 @dataclass
@@ -5172,6 +5220,14 @@ class UpdatePlanParamsPlanBalanceLimit:
 class UpdatePlanParamsPlanCreditLimit:
     credits: int = field(default=0, metadata={"wire_name": "credits", "required": True})
     interval: Literal["day", "week"] | None = field(
+        default=None, metadata={"wire_name": "interval", "required": True}
+    )
+
+
+@dataclass
+class UpdatePlanParamsPurchaseExpiry:
+    count: int = field(default=0, metadata={"wire_name": "count", "required": True})
+    interval: Literal["month"] | None = field(
         default=None, metadata={"wire_name": "interval", "required": True}
     )
 
@@ -5855,6 +5911,7 @@ _DATACLASS_TYPES.update(
         "CreatePlanMoveParamsChangesItem": CreatePlanMoveParamsChangesItem,
         "CreatePlanParamsPlanBalanceLimit": CreatePlanParamsPlanBalanceLimit,
         "CreatePlanParamsPlanCreditLimit": CreatePlanParamsPlanCreditLimit,
+        "CreatePlanParamsPurchaseExpiry": CreatePlanParamsPurchaseExpiry,
         "CreatePlanParamsUnusedPlanBalance": CreatePlanParamsUnusedPlanBalance,
         "CreatePlanParamsUnusedPlanCredits": CreatePlanParamsUnusedPlanCredits,
         "CreatePlanVersionParamsCurrenciesItem": CreatePlanVersionParamsCurrenciesItem,
@@ -5993,6 +6050,7 @@ _DATACLASS_TYPES.update(
         "PlanPricesItem": PlanPricesItem,
         "PlanPricesItemMarketPricesItem": PlanPricesItemMarketPricesItem,
         "PlanPricesItemRegionalPricesItem": PlanPricesItemRegionalPricesItem,
+        "PlanPurchaseExpiry": PlanPurchaseExpiry,
         "PlanRegionalPricing": PlanRegionalPricing,
         "PlanRegionalPricingOverridesItem": PlanRegionalPricingOverridesItem,
         "PlanRegionalPricingResult": PlanRegionalPricingResult,
@@ -6056,8 +6114,10 @@ _DATACLASS_TYPES.update(
         "SubscriptionAutoTopUp": SubscriptionAutoTopUp,
         "SubscriptionAutoTopUpLastFailure": SubscriptionAutoTopUpLastFailure,
         "SubscriptionBalance": SubscriptionBalance,
+        "SubscriptionBalanceNextExpiration": SubscriptionBalanceNextExpiration,
         "SubscriptionCancellation": SubscriptionCancellation,
         "SubscriptionCredits": SubscriptionCredits,
+        "SubscriptionCreditsNextExpiration": SubscriptionCreditsNextExpiration,
         "SubscriptionCurrentPeriod": SubscriptionCurrentPeriod,
         "SubscriptionFeaturesItemVariant1": SubscriptionFeaturesItemVariant1,
         "SubscriptionFeaturesItemVariant1BaseAccess": SubscriptionFeaturesItemVariant1BaseAccess,
@@ -6123,10 +6183,12 @@ _DATACLASS_TYPES.update(
         "UpdatePlanDraftParamsPricesItem": UpdatePlanDraftParamsPricesItem,
         "UpdatePlanDraftParamsRules": UpdatePlanDraftParamsRules,
         "UpdatePlanDraftParamsRulesCreditPurchaseTiersItem": UpdatePlanDraftParamsRulesCreditPurchaseTiersItem,
+        "UpdatePlanDraftParamsRulesPurchaseExpiry": UpdatePlanDraftParamsRulesPurchaseExpiry,
         "UpdatePlanDraftParamsRulesTopUpTiersItem": UpdatePlanDraftParamsRulesTopUpTiersItem,
         "UpdatePlanFeatureParamsOverage": UpdatePlanFeatureParamsOverage,
         "UpdatePlanParamsPlanBalanceLimit": UpdatePlanParamsPlanBalanceLimit,
         "UpdatePlanParamsPlanCreditLimit": UpdatePlanParamsPlanCreditLimit,
+        "UpdatePlanParamsPurchaseExpiry": UpdatePlanParamsPurchaseExpiry,
         "UpdatePlanParamsUnusedPlanBalance": UpdatePlanParamsUnusedPlanBalance,
         "UpdatePlanParamsUnusedPlanCredits": UpdatePlanParamsUnusedPlanCredits,
         "UpdatePlanPriceParamsMarketPricesItem": UpdatePlanPriceParamsMarketPricesItem,

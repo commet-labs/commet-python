@@ -680,10 +680,11 @@ Fired when non-purchase credits are granted to a subscription: plan-included cre
 - `customerId` (`str`)
 - `credits` (`float`)
 - `reason` (`str`)
+- `expiresAt` (`str`)
 
 ## credits.purchased
 
-Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.
+Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits survive period resets, unlike plan credits, and expire only when the plan sets a purchaseExpiry. Plan-included credit grants fire credits.granted instead.
 
 - `subscriptionId` (`str`)
 - `customerId` (`str`)
@@ -691,6 +692,7 @@ Fired when a customer buys a chosen quantity of credits through the API, an auto
 - `invoiceNumber` (`str`)
 - `creditPackName` (`str`)
 - `credits` (`float`)
+- `expiresAt` (`str`)
 
 ## credits.low
 
@@ -712,7 +714,15 @@ Fired each time a subscription's available credits cross to zero or below. Usage
 
 ## credits.expired
 
-Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits never expire and are not affected.
+Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits are not affected: they expire only on their own date, with credits.purchase_expired.
+
+- `subscriptionId` (`str`)
+- `customerId` (`str`)
+- `expiredCredits` (`float`)
+
+## credits.purchase_expired
+
+Fired when purchased credits reach their expiry date on a plan with a purchaseExpiry: the credits left from each purchase or manual adjustment due that day are removed. Credits are spent from the purchase that expires soonest, so only what was not spent expires. Crossing a threshold also fires credits.low or credits.depleted, and an automatic top-up below its threshold buys credits.
 
 - `subscriptionId` (`str`)
 - `customerId` (`str`)
@@ -727,10 +737,11 @@ Fired when non-purchase balance is granted to a subscription: the plan balance a
 - `amount` (`float`)
 - `currency` (`str`)
 - `reason` (`str`)
+- `expiresAt` (`str`)
 
 ## balance.topped_up
 
-Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends.
+Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends, or until its expiry date when the plan sets a purchaseExpiry.
 
 - `subscriptionId` (`str`)
 - `customerId` (`str`)
@@ -738,6 +749,7 @@ Fired when a balance top-up succeeds: through the API, an automatic top-up or th
 - `invoiceNumber` (`str`)
 - `amount` (`float`)
 - `currency` (`str`)
+- `expiresAt` (`str`)
 
 ## balance.low
 
@@ -760,7 +772,16 @@ Fired when a subscription's prepaid balance crosses to zero or below. With block
 
 ## balance.expired
 
-Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance never expires and is not affected.
+Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance is not affected: it expires only on its own date, with balance.purchase_expired.
+
+- `subscriptionId` (`str`)
+- `customerId` (`str`)
+- `expiredAmount` (`float`)
+- `currency` (`str`)
+
+## balance.purchase_expired
+
+Fired when loaded balance reaches its expiry date on a plan with a purchaseExpiry: what is left of each top-up or manual adjustment due that day is removed. Loaded balance is spent from the top-up that expires soonest, so only what was not spent expires. Crossing a threshold also fires balance.low or balance.depleted, and an automatic top-up below its threshold loads balance.
 
 - `subscriptionId` (`str`)
 - `customerId` (`str`)
