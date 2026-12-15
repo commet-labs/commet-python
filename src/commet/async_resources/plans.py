@@ -418,7 +418,7 @@ class AsyncPlansResource:
         market_prices: builtins.list[UpdatePlanPriceParamsMarketPricesItem] | None = None,
         idempotency_key: str | None = None,
     ) -> PlanPrice:
-        """Update a base price or market price variant. Removing a base market override is rejected while a variant depends on it. Offer terms are managed through Offers."""
+        """Update a plan price. Offer terms are managed through Offers."""
         body = build_body(
             price=price,
             is_default=is_default,
@@ -458,7 +458,7 @@ class AsyncPlansResource:
         inherits_from_price_id: str | None = None,
         idempotency_key: str | None = None,
     ) -> PlanPrice:
-        """Add a base price or a selectable market price variant. Variants inherit their base price outside the markets they override. Configure introductory and promotional benefits through Offers."""
+        """Add a price for a billing interval. Configure introductory and promotional benefits through Offers."""
         body = build_body(
             billing_interval=billing_interval,
             metadata=metadata,
