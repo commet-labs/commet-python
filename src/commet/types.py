@@ -555,9 +555,6 @@ class CreateApiKeyParamsPermissions:
     promo_code: list[Literal["read", "write"]] | None = field(
         default=None, metadata={"wire_name": "promo_code", "required": False}
     )
-    market_group: list[Literal["read", "write"]] | None = field(
-        default=None, metadata={"wire_name": "market_group", "required": False}
-    )
     payment: list[Literal["read", "write"]] | None = field(
         default=None, metadata={"wire_name": "payment", "required": False}
     )
@@ -578,6 +575,9 @@ class CreateApiKeyParamsPermissions:
     )
     credit_pack: list[Literal["read", "write"]] | None = field(
         default=None, metadata={"wire_name": "credit_pack", "required": False}
+    )
+    market_group: list[Literal["read", "write"]] | None = field(
+        default=None, metadata={"wire_name": "market_group", "required": False}
     )
 
 

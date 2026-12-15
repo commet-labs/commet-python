@@ -263,7 +263,6 @@ Generated from Commet API version `2026-08-27`.
 - `addon` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
 - `offer` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
 - `promo_code` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
-- `market_group` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
 - `payment` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
 - `transaction` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
 - `payout` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
@@ -271,6 +270,7 @@ Generated from Commet API version `2026-08-27`.
 - `organization` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
 - `api_key` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
 - `credit_pack` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
+- `market_group` (`list[Literal["read", "write"]]`, optional) — Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`.
 
 ### CreateCustomerParamsAddress
 
@@ -1801,9 +1801,9 @@ Discriminator: `type`
 - `included_balance` (`int | null`, required)
 - `included_credits` (`int | null`, required)
 - `offer_id` (`str | null`, required) — Automatic introductory offer for this price.
-- `inherits_from_price_id` (`str | null`, required) — Public base price ID for a market price variant, or null for a base price.
+- `inherits_from_price_id` (`str | null`, required) — Deprecated. Always null.
 - `metadata` (`dict[str, Any]`, required) — Application metadata. Variant display names may use metadata.name.
-- `market_prices` (`list[PlanPriceMarketPricesItem]`, required) — Country-market overrides. Variants inherit their base price for every market not listed.
+- `market_prices` (`list[PlanPriceMarketPricesItem]`, required) — Deprecated. Always empty.
 - `created_at` (`str`, required)
 - `updated_at` (`str`, required)
 - `object` (`Literal["plan_price"]`, required)
@@ -1826,9 +1826,9 @@ Discriminator: `type`
 - `included_balance` (`int | null`, required)
 - `included_credits` (`int | null`, required)
 - `offer_id` (`str | null`, required) — Automatic introductory offer for this price. Pass a Promotional Offer ID when creating a subscription to override it.
-- `inherits_from_price_id` (`str | null`, required) — Public base price ID for a market price variant, or null for a base price.
+- `inherits_from_price_id` (`str | null`, required) — Deprecated. Always null.
 - `metadata` (`dict[str, Any]`, required) — Application metadata. Variant display names may use metadata.name.
-- `market_prices` (`list[PlanPricesItemMarketPricesItem]`, required) — Country-market overrides. An empty array means currency pricing and then the global USD price remain the fallback.
+- `market_prices` (`list[PlanPricesItemMarketPricesItem]`, required) — Deprecated. Always empty.
 - `regional_prices` (`list[PlanPricesItemRegionalPricesItem]`, required)
 
 ### PlanPricesItemMarketPricesItem

@@ -528,7 +528,7 @@ Remove all regional currency overrides for a plan price. The request is rejected
 
 `PATCH /plans/{id}/prices/{priceId}` · operation `update-plan-price`
 
-Update a base price or market price variant. Removing a base market override is rejected while a variant depends on it. Offer terms are managed through Offers.
+Update a plan price. Offer terms are managed through Offers.
 
 ### Parameters
 
@@ -541,7 +541,7 @@ Update a base price or market price variant. Removing a base market override is 
 - `included_balance` (`int | null`, optional)
 - `included_credits` (`int | null`, optional)
 - `metadata` (`dict[str, Any]`, optional) — Metadata keys to merge into the existing price metadata.
-- `market_prices` (`list[UpdatePlanPriceParamsMarketPricesItem]`, optional)
+- `market_prices` (`list[UpdatePlanPriceParamsMarketPricesItem]`, optional) — Deprecated. Only an empty list is accepted.
 
 ### Request options
 
@@ -574,7 +574,7 @@ Archive a price for new subscriptions. This publishes a new version of the plan;
 
 `POST /plans/{id}/prices` · operation `add-plan-price`
 
-Add a base price or a selectable market price variant. Variants inherit their base price outside the markets they override. Configure introductory and promotional benefits through Offers.
+Add a price for a billing interval. Configure introductory and promotional benefits through Offers.
 
 ### Parameters
 
@@ -587,8 +587,8 @@ Add a base price or a selectable market price variant. Variants inherit their ba
 - `is_default` (`bool`, optional) — Cannot be combined with `inheritsFromPriceId`.
 - `included_balance` (`int | null`, optional) — Only on a balance plan. Cannot be combined with `inheritsFromPriceId`.
 - `included_credits` (`int | null`, optional) — Only on a credits plan. Cannot be combined with `inheritsFromPriceId`.
-- `market_prices` (`list[AddPlanPriceParamsMarketPricesItem]`, optional) — Market price overrides. Optional on a base price, where currency pricing remains the fallback elsewhere. Required when `inheritsFromPriceId` is sent.
-- `inherits_from_price_id` (`str`, optional) — Makes the price a selectable market price variant of this base price. It inherits the base terms and must override at least one market already configured on the base price. Required unless `price` is sent. Cannot be combined with `price`. Cannot be combined with `trialDays`. Cannot be combined with `trialRequiresPaymentMethod`. Cannot be combined with `isDefault`. Cannot be combined with `includedBalance`. Cannot be combined with `includedCredits`.
+- `market_prices` (`list[AddPlanPriceParamsMarketPricesItem]`, optional) — Deprecated. Market prices are no longer accepted. Required when `inheritsFromPriceId` is sent.
+- `inherits_from_price_id` (`str`, optional) — Deprecated. Price variants are no longer accepted. Required unless `price` is sent. Cannot be combined with `price`. Cannot be combined with `trialDays`. Cannot be combined with `trialRequiresPaymentMethod`. Cannot be combined with `isDefault`. Cannot be combined with `includedBalance`. Cannot be combined with `includedCredits`.
 
 ### Request options
 

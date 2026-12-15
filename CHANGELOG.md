@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.18.0
+
+- Markets and price variants are retired. `markets.get`, `markets.list`, `markets.create`, `markets.update` and `markets.delete` are deprecated: `list` returns an empty list, `get` returns 404, and `create`, `update` and `delete` send no body and return 410. `create` and `update` take only `idempotency_key`.
+- `market_prices` and `inherits_from_price_id` on `plans.add_price` and `plans.update_price` are deprecated. Plan prices return `inherits_from_price_id` `None` and an empty `market_prices`.
+- The bundled docs match the current documentation.
+
 ## 9.17.0
 
 - Purchased credits and loaded balance can expire a number of months after each purchase. `plans.create`, `plans.update` and `plans.update_draft` (`rules.purchase_expiry`) take `purchase_expiry` with `count`, from 1 to 120, and `interval` `"month"`. `Plan` returns `purchase_expiry`, `None` when purchases never expire.
