@@ -293,7 +293,7 @@ class AsyncPlansResource:
     async def cancel_move(
         self, id: str, move_id: str, *, idempotency_key: str | None = None
     ) -> PlanMove:
-        """Cancel a move for every subscriber who has not moved yet. They stay on their version; those already moved stay moved."""
+        """Cancel a move for every subscriber who has not moved yet. They stay on their version; those already moved stay moved. A completed move has nobody left to move and cannot be canceled."""
         return _parse_data(
             await self._http.post(
                 f"/plans/{id}/moves/{move_id}/cancel", idempotency_key=idempotency_key
@@ -437,7 +437,7 @@ class AsyncPlansResource:
         )
 
     async def delete_price(self, id: str, price_id: str) -> DeletedObject:
-        """Archive a price for new subscriptions. This publishes a new version of the plan; existing subscriptions that selected the price keep paying it on their version until moved."""
+        """Archive a price for new subscriptions. This publishes a new version of the plan; existing subscriptions that selected the price keep paying it on their version until moved. Returns 409 price_in_use if the new default price would no longer offer the group's signup trial without a payment method. Remove the signup trial from the plan group before retrying."""
         return _parse_data(await self._http.delete(f"/plans/{id}/prices/{price_id}"), DeletedObject)
 
     async def add_price(

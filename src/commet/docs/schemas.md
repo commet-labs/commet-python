@@ -405,12 +405,12 @@ Discriminator: `status`
 
 ### CreateOfferParamsPhasesItemAmountsItem
 
-- `currency` (`str`, required)
+- `currency` (`str`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.
 - `amount` (`int`, required) — Amount in the currency's minor unit (for example, cents for USD).
 
 ### CreateOfferParamsPhasesItemPricesItem
 
-- `currency` (`str`, required)
+- `currency` (`str`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.
 - `amount` (`int`, required) — Amount in the currency's minor unit (for example, cents for USD).
 
 ### CreatePlanExperimentParamsCurrenciesItem
@@ -1383,7 +1383,7 @@ Discriminator: `type`
 - `tax_amount` (`int`, required)
 - `net_amount` (`int`, required)
 - `total_charged` (`int`, required)
-- `remaining_credit_balance` (`int`, required)
+- `remaining_credit_balance` (`int`, required) — Amount, in cents of the subscription's currency, that this change added to the customer's balance: credit for unused prepaid periods plus the credit left from the previous plan after paying the new one. 0 when nothing was added.
 
 ### PlanChangeVariant3CurrentPlan
 
@@ -3043,12 +3043,12 @@ Discriminator: `type`
 
 ### UpdateOfferParamsPhasesItemAmountsItem
 
-- `currency` (`str`, required)
+- `currency` (`str`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.
 - `amount` (`int`, required) — Amount in the currency's minor unit (for example, cents for USD).
 
 ### UpdateOfferParamsPhasesItemPricesItem
 
-- `currency` (`str`, required)
+- `currency` (`str`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.
 - `amount` (`int`, required) — Amount in the currency's minor unit (for example, cents for USD).
 
 ### UpdatePlanDraftParamsCountriesItem
@@ -3170,7 +3170,7 @@ Discriminator: `type`
 
 - `currency` (`str`, required)
 - `price` (`int`, required)
-- `included_balance` (`int`, optional)
+- `included_balance` (`int`, optional) — The balance included each period in this currency, in the currency's minor unit. Required when the plan's price includes a balance.
 
 ### UsageAdjustment
 
