@@ -264,6 +264,18 @@ Predictive event fired once, 3 days before a trial ends. Use it to remind the cu
 - `planName` (`str`)
 - `trialEndsAt` (`str`)
 
+## trial.extended
+
+Fired when a merchant extends a running trial. The extension costs nothing. At the new trialEndsAt, Commet charges the saved payment method or, without one, moves the customer to the default plan or cancels the subscription if there is no default plan. If the end moves to a different UTC day, trial.will_end can fire again 3 days before the new end.
+
+- `subscriptionId` (`str`)
+- `customerId` (`str`)
+- `status` (`str`)
+- `planId` (`str`)
+- `planName` (`str`)
+- `previousTrialEndsAt` (`str`)
+- `trialEndsAt` (`str`)
+
 ## trial.checkout_ready
 
 Fired when a trial checkout link is ready to share with the customer. Completing this checkout saves a payment method and starts the trial (trial.started) — the customer is not charged until the trial ends. Not fired for a trial whose price requires no payment method, which starts without checkout.
@@ -861,13 +873,6 @@ Fired for every processed usage event. HIGH VOLUME: this fires once per tracked 
 - `featureCode` (`str`)
 - `value` (`float`)
 - `ts` (`str`)
-
-## payout.available
-
-Organization-level event about YOUR money as the merchant. Fired when payment funds the provider was holding become available to pay out to your bank.
-
-- `availableAmount` (`float`)
-- `currency` (`str`)
 
 ## payout.created
 

@@ -46,6 +46,7 @@ class WebhookEventType:
     TRIAL_CONVERTED = "trial.converted"
     TRIAL_EXPIRED = "trial.expired"
     TRIAL_WILL_END = "trial.will_end"
+    TRIAL_EXTENDED = "trial.extended"
     TRIAL_CHECKOUT_READY = "trial.checkout_ready"
     CHECKOUT_READY = "checkout.ready"
     PAYMENT_RECEIVED = "payment.received"
@@ -92,7 +93,6 @@ class WebhookEventType:
     ADDON_ACTIVATED = "addon.activated"
     ADDON_DEACTIVATED = "addon.deactivated"
     USAGE_RECORDED = "usage.recorded"
-    PAYOUT_AVAILABLE = "payout.available"
     PAYOUT_CREATED = "payout.created"
     PAYOUT_PAID = "payout.paid"
     PAYOUT_FAILED = "payout.failed"
@@ -378,6 +378,19 @@ class TrialWillEndData:
     status: str = ""
     planId: str = ""
     planName: str = ""
+    trialEndsAt: str = ""
+
+
+@dataclass
+class TrialExtendedData:
+    """Fired when a merchant extends a running trial. The extension costs nothing. At the new trialEndsAt, Commet charges the saved payment method or, without one, moves the customer to the default plan or cancels the subscription if there is no default plan. If the end moves to a different UTC day, trial.will_end can fire again 3 days before the new end."""
+
+    subscriptionId: str = ""
+    customerId: str = ""
+    status: str = ""
+    planId: str = ""
+    planName: str = ""
+    previousTrialEndsAt: str = ""
     trialEndsAt: str = ""
 
 
@@ -1026,14 +1039,6 @@ class UsageRecordedData:
 
 
 @dataclass
-class PayoutAvailableData:
-    """Organization-level event about YOUR money as the merchant. Fired when payment funds the provider was holding become available to pay out to your bank."""
-
-    availableAmount: float = 0.0
-    currency: str = ""
-
-
-@dataclass
 class PayoutCreatedData:
     """Fired when a payout of your available balance is requested and the transfer toward your bank is initiated. The lifecycle continues with payout.paid or payout.failed."""
 
@@ -1155,6 +1160,9 @@ class WebhookEvent:
 
     def as_trial_will_end(self) -> TrialWillEndData:
         return _from_dict(TrialWillEndData, self.data)
+
+    def as_trial_extended(self) -> TrialExtendedData:
+        return _from_dict(TrialExtendedData, self.data)
 
     def as_trial_checkout_ready(self) -> TrialCheckoutReadyData:
         return _from_dict(TrialCheckoutReadyData, self.data)
@@ -1294,9 +1302,6 @@ class WebhookEvent:
     def as_usage_recorded(self) -> UsageRecordedData:
         return _from_dict(UsageRecordedData, self.data)
 
-    def as_payout_available(self) -> PayoutAvailableData:
-        return _from_dict(PayoutAvailableData, self.data)
-
     def as_payout_created(self) -> PayoutCreatedData:
         return _from_dict(PayoutCreatedData, self.data)
 
@@ -1332,6 +1337,7 @@ _DATACLASS_TYPES.update(
         "TrialConvertedData": TrialConvertedData,
         "TrialExpiredData": TrialExpiredData,
         "TrialWillEndData": TrialWillEndData,
+        "TrialExtendedData": TrialExtendedData,
         "TrialCheckoutReadyData": TrialCheckoutReadyData,
         "CheckoutReadyData": CheckoutReadyData,
         "PaymentReceivedData": PaymentReceivedData,
@@ -1378,7 +1384,6 @@ _DATACLASS_TYPES.update(
         "AddonActivatedData": AddonActivatedData,
         "AddonDeactivatedData": AddonDeactivatedData,
         "UsageRecordedData": UsageRecordedData,
-        "PayoutAvailableData": PayoutAvailableData,
         "PayoutCreatedData": PayoutCreatedData,
         "PayoutPaidData": PayoutPaidData,
         "PayoutFailedData": PayoutFailedData,

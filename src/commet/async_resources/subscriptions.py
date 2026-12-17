@@ -49,7 +49,7 @@ class AsyncSubscriptionsResource:
         success_url: str | None = None,
         idempotency_key: str | None = None,
     ) -> SubscriptionAddon:
-        """Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the activation and saves the method. Rejected with 409 subscription_not_active when the subscription is not active or trialing, before anything is charged, and with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable."""
+        """Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. During a trial, a prorated amount below the currency's minimum charge is not charged: with a saved payment method the add-on is active at once, and the first charge after the trial bills it in full. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the activation and saves the method. Rejected with 409 subscription_not_active when the subscription is not active or trialing, before anything is charged, and with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable."""
         body = build_body(addon_id=addon_id, success_url=success_url)
         return _parse_data(
             await self._http.post(
@@ -209,6 +209,18 @@ class AsyncSubscriptionsResource:
             CreditGrant,
         )
 
+    async def extend_trial(
+        self, id: str, *, trial_ends_at: str, idempotency_key: str | None = None
+    ) -> Subscription:
+        """Move the end of a running trial to a later date. Nothing is charged until the new date: the first charge, or the move to the default plan when no payment method is saved, happens at the new trialEndsAt. Credits, balance and included usage keep refilling every month of the trial (every week on weekly plans) until the day it ends. Fires trial.extended."""
+        body = build_body(trial_ends_at=trial_ends_at)
+        return _parse_data(
+            await self._http.post(
+                f"/subscriptions/{id}/extend-trial", body, idempotency_key=idempotency_key
+            ),
+            Subscription,
+        )
+
     async def apply_offer(
         self,
         id: str,
@@ -327,7 +339,7 @@ class AsyncSubscriptionsResource:
     async def reactivate(
         self, id: str, *, offer_id: str | None = None, idempotency_key: str | None = None
     ) -> ReactivatedSubscription:
-        """Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A past_due subscription without a payment method returns no_payment_method with the same recoveryUrl. A canceled subscription may apply an Offer by offerId; past-due recovery cannot."""
+        """Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. When the customer already has another open subscription, reactivating a canceled one is rejected with already_has_active_subscription and nothing is charged; a first payment left pending on another subscription is canceled instead, as creating a subscription does. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A past_due subscription without a payment method returns no_payment_method with the same recoveryUrl. A canceled subscription may apply an Offer by offerId; past-due recovery cannot."""
         body = build_body(offer_id=offer_id)
         return _parse_data(
             await self._http.post(
