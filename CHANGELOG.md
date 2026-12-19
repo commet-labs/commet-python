@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.20.0
+
+- `subscriptions.change_plan` and `subscriptions.preview_change` accept `custom_trial_days` (0 to 730) on a change from a free plan to a paid plan. It replaces the price's trial; when that trial needs a payment method, the response's `checkout_url` saves one with nothing charged and the trial starts then.
+- `customers.create` and `customers.create_batch` with the `external_id` of a deleted customer create a new customer. The `customer_deleted` error code is retired.
+- The bundled docs match the current documentation.
+
 ## 9.19.0
 
 - A running trial can be extended: `subscriptions.extend_trial` with `trial_ends_at` moves its end to a later date, at most 730 days from now. Nothing is charged until the new date.
