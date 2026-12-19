@@ -197,7 +197,7 @@ class AsyncCustomersResource:
         plan_group_id: str | None = None,
         idempotency_key: str | None = None,
     ) -> CustomerBatch:
-        """Create up to 100 customers in a single request. With planGroupId, each customer without an open subscription starts on that group's starting plan (see planGroupId), and the entry of a deleted customer fails with customer_deleted."""
+        """Create up to 100 customers in a single request. An entry with the externalId of a deleted customer creates a new customer. With planGroupId, each customer without an open subscription starts on that group's starting plan (see planGroupId)."""
         body = build_body(customers=customers, plan_group_id=plan_group_id)
         return _parse_data(
             await self._http.post("/customers/batch", body, idempotency_key=idempotency_key),
@@ -227,7 +227,7 @@ class AsyncCustomersResource:
         plan_group_id: str | None = None,
         idempotency_key: str | None = None,
     ) -> Customer:
-        """Create a new customer and answer 201 with it. Idempotent by externalId: when a customer with that externalId already exists, answer 200 with that customer unchanged instead of creating another. With planGroupId, a customer without an open subscription starts on that group's starting plan (see planGroupId), and the externalId of a deleted customer is rejected."""
+        """Create a new customer and answer 201 with it. Idempotent by externalId: when a customer with that externalId already exists, answer 200 with that customer unchanged instead of creating another. A deleted customer does not count: its externalId creates a new customer. With planGroupId, a customer without an open subscription starts on that group's starting plan (see planGroupId)."""
         body = build_body(
             id=id,
             external_id=external_id,
