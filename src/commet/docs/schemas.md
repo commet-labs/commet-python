@@ -375,7 +375,7 @@ Discriminator: `status`
 
 ### CreatedSubscriptionScheduledPlanChange
 
-- `change_type` (`Literal["plan_downgrade", "interval_change"]`, required)
+- `change_type` (`Literal["plan_downgrade", "interval_change"]`, required) — plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; interval_change for a change of billing interval.
 - `new_plan_id` (`str | null`, required)
 - `new_plan_name` (`str | null`, required)
 - `new_billing_interval` (`str | null`, required)
@@ -1342,7 +1342,7 @@ Discriminator: `type`
 - `id` (`str`, required)
 - `scheduled` (`Literal[True]`, required)
 - `scheduled_for` (`str`, required)
-- `change_type` (`Literal["subscription.plan_downgrade", "subscription.interval_change", "subscription.cancel"]`, required)
+- `change_type` (`Literal["subscription.plan_downgrade", "subscription.interval_change", "subscription.cancel"]`, required) — subscription.plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; subscription.interval_change for a change of billing interval.
 - `customer_id` (`str`, required)
 - `new_plan_id` (`str`, optional)
 - `new_plan_name` (`str`, optional)
@@ -2026,7 +2026,9 @@ Discriminator: `type`
 - `currency` (`str`, required)
 - `current_plan_credit` (`int`, required)
 - `new_plan_charge` (`int`, required)
-- `estimated_total` (`int`, required)
+- `current_plan_overage` (`int`, optional) — Extra usage of the current plan that the change charges. Returned when effective is now.
+- `new_plan_extra_seats` (`int`, optional) — Seats above the new plan's included amount that the change charges. Returned when effective is now.
+- `estimated_total` (`int`, required) — Amount before taxes and customer credit. With effective now it is newPlanCharge plus currentPlanOverage and newPlanExtraSeats, minus currentPlanCredit, and never below 0. Without effective it leaves out the extra usage and the extra seats.
 - `effective_date` (`str`, required)
 - `days_remaining` (`int`, required)
 - `total_days` (`int`, required)
@@ -2731,7 +2733,7 @@ Discriminator: `status`
 
 ### SubscriptionScheduledPlanChange
 
-- `change_type` (`Literal["plan_downgrade", "interval_change"]`, required)
+- `change_type` (`Literal["plan_downgrade", "interval_change"]`, required) — plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; interval_change for a change of billing interval.
 - `new_plan_id` (`str | null`, required)
 - `new_plan_name` (`str | null`, required)
 - `new_billing_interval` (`str | null`, required)
@@ -2832,7 +2834,7 @@ Discriminator: `status`
 
 ### SubscriptionSummaryScheduledPlanChange
 
-- `change_type` (`Literal["plan_downgrade", "interval_change"]`, required)
+- `change_type` (`Literal["plan_downgrade", "interval_change"]`, required) — plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; interval_change for a change of billing interval.
 - `new_plan_id` (`str | null`, required)
 - `new_plan_name` (`str | null`, required)
 - `new_billing_interval` (`str | null`, required)

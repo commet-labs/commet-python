@@ -44,7 +44,7 @@ class PayoutsResource:
     def request(
         self, *, amount: int, description: str | None = None, idempotency_key: str | None = None
     ) -> Payout:
-        """Withdraw available balance to the organization's verified payout account. `amount` is in cents (USD, minimum 1000 = $10). The payout is created in `pending` and settles to `paid` asynchronously as provider webhooks arrive."""
+        """Withdraw available balance to the organization's verified payout account. `amount` is in cents (USD, minimum 1000 = $10, higher for banks in some countries, such as 3000 = $30 in El Salvador). The payout is created in `pending` and settles to `paid` asynchronously as provider webhooks arrive."""
         body = build_body(amount=amount, description=description)
         return _parse_data(
             self._http.post("/payouts", body, idempotency_key=idempotency_key), Payout

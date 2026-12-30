@@ -3418,6 +3418,12 @@ class PreviewChange:
     new_plan_charge: int = field(
         default=0, metadata={"wire_name": "newPlanCharge", "required": True}
     )
+    current_plan_overage: int | None = field(
+        default=None, metadata={"wire_name": "currentPlanOverage", "required": False}
+    )
+    new_plan_extra_seats: int | None = field(
+        default=None, metadata={"wire_name": "newPlanExtraSeats", "required": False}
+    )
     estimated_total: int = field(
         default=0, metadata={"wire_name": "estimatedTotal", "required": True}
     )
